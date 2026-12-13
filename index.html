@@ -537,6 +537,49 @@
         #play .mcard.done .mfront { background: var(--green-t); border-color: var(--green); color: var(--green-d); }
         #play .mcard.done .mfront::after { content: '済'; position: absolute; right: 4px; bottom: 5px; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--stamp); color: var(--stamp); display: grid; place-items: center;
             font-family: 'Noto Sans JP', sans-serif; font-size: .7rem; font-weight: 900; transform: rotate(-12deg); }
+        /* ===== 倒數：一根燃燒的線香（叫賣、評鑑、接單共用） ===== */
+        .incense { position: relative; height: 8px; border-radius: 4px; background: var(--paper-line); }
+        .incense > i { position: relative; display: block; height: 100%; min-width: 6px; border-radius: 4px; background: linear-gradient(90deg, #8a6a48, #b98d5f); transition: width .1s linear; }
+        .incense > i::after { content: ''; position: absolute; right: -4px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; border-radius: 50%; background: #ff7a2f; box-shadow: 0 0 0 3px rgba(255, 122, 47, .28), 0 0 12px 3px rgba(255, 150, 60, .75); animation: ember 1s ease-in-out infinite; }
+        @keyframes ember { 50% { box-shadow: 0 0 0 5px rgba(255, 122, 47, .14), 0 0 16px 5px rgba(255, 170, 70, .9); } }
+        /* 叫賣：喇叭和越聚越多的客人 */
+        .hawk { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: .5rem .75rem; border-radius: 14px; background: var(--paper); border: 2px dashed var(--paper-line); }
+        .hawk-horn { font-size: 1.9rem; line-height: 1; animation: wiggle .5s ease-in-out infinite; transform-origin: 30% 70%; }
+        .hawk-crowd { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; min-height: 1.7rem; }
+        .hawk-crowd i { width: 15px; height: 19px; border-radius: 8px 8px 4px 4px; background: var(--c, var(--pri)); position: relative; margin-top: 9px; animation: pop .3s; }
+        .hawk-crowd i::before { content: ''; position: absolute; left: 2.5px; top: -9px; width: 10px; height: 10px; border-radius: 50%; background: #f6d7b8; border: 1.5px solid rgba(58, 42, 34, .25); }
+        .hawk-crowd small { font-size: .75rem; font-weight: 900; color: var(--muted); }
+        /* ===== 商品帳：帳簿 ===== */
+        .ledger { background: var(--paper); border: 2px solid var(--paper-line); border-left: 12px solid var(--pri); border-radius: 5px 14px 14px 5px; overflow: hidden; box-shadow: 0 4px 0 color-mix(in srgb, var(--paper-line) 60%, transparent); }
+        .ledger-head, .ledger-row { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 3.3rem; gap: 8px; align-items: center; padding: 0 .7rem; }
+        .ledger-head { padding-top: .45rem; padding-bottom: .35rem; font-size: .72rem; font-weight: 900; color: var(--muted); border-bottom: 3px double var(--ink); letter-spacing: .1em; }
+        .ledger-head span:last-child { text-align: center; }
+        .ledger-row { width: 100%; background: none; border: none; border-bottom: 1px solid var(--paper-line); padding-top: .5rem; padding-bottom: .45rem; text-align: left; color: var(--ink); font: inherit; }
+        .ledger-row:nth-child(even) { background: color-mix(in srgb, var(--wood-a) 22%, transparent); }
+        .ledger-row:active { background: color-mix(in srgb, var(--pri) 10%, transparent); }
+        .ledger-word { min-width: 0; }
+        .ledger-word > .jp { display: block; font-weight: 900; font-size: 1.12rem; line-height: 1.75; word-break: break-word; }
+        .ledger-word small { display: block; font-size: .68rem; font-weight: 700; color: var(--muted); margin-top: -3px; }
+        .ledger-mean { min-width: 0; font-size: .92rem; }
+        .ledger-tag { display: inline-block; margin-top: 2px; font-style: normal; font-size: .62rem; font-weight: 900; padding: 0 .35rem; border-radius: 4px; border: 1.5px solid var(--stamp); color: var(--stamp); transform: rotate(-3deg); }
+        .ledger-tag.ng { border-color: var(--muted); color: var(--muted); }
+        .ledger-dots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; justify-items: center; }
+        .ledger-dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--paper-line); }
+        .ledger-dots i.on { background: var(--stamp); border-color: var(--stamp); }
+        .ledger-dots small { grid-column: 1 / -1; font-size: .7rem; line-height: 1.2; margin-top: 2px; }
+        .ledger-foot { padding: .4rem .7rem; font-size: .72rem; font-weight: 900; color: var(--muted); text-align: right; }
+        /* ===== 五十音表：掛在橫桿上的木札 ===== */
+        .fuda-wall { background: var(--paper); border: 2px solid var(--paper-line); border-radius: 14px; padding: .9rem .6rem .5rem; }
+        .fuda-title { font-weight: 900; margin: 1.1rem 0 .5rem .2rem; display: inline-block; padding: .05rem .7rem; border-radius: 6px; background: var(--ink); color: var(--bg); font-size: .85rem; }
+        .fuda-row { display: grid; gap: 5px; align-items: stretch; padding-top: 9px; margin-bottom: 9px; border-top: 5px solid var(--wood-line); border-radius: 3px; }
+        .fuda-label { display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; font-weight: 900; font-size: .78rem; color: var(--stamp); border: 2px solid var(--stamp); border-radius: 6px; padding: 2px 0; }
+        .fuda-label::after { content: '行'; }
+        .kana-cell.fuda { position: relative; aspect-ratio: auto; min-height: 3.5rem; padding: .7rem 0 .25rem; border-radius: 5px; background: linear-gradient(180deg, var(--wood-a), var(--wood-b)); border: 2px solid var(--wood-line); border-bottom-width: 4px; color: var(--ink); }
+        .kana-cell.fuda::before { content: ''; position: absolute; left: 50%; top: -9px; width: 2px; height: 12px; margin-left: -1px; background: var(--wood-line); }
+        .kana-cell.fuda::after { content: ''; position: absolute; left: 50%; top: 4px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: color-mix(in srgb, var(--wood-line) 70%, #000); opacity: .6; }
+        .kana-cell.fuda b { font-size: 1.35rem; }
+        .kana-cell.fuda small { color: var(--muted); }
+        .kana-cell.fuda.empty { visibility: hidden; }
         /* 漢字上方的假名 */
         ruby { ruby-position: over; }
         rt { font-size: .45em; font-weight: 700; color: var(--muted); letter-spacing: 0; user-select: none; }
@@ -2371,10 +2414,10 @@ function makeRun(mode, extra = {}) {
 function renderHead() {
     const p = G.play;
     const right = p.mode === 'critic' ? `<span class="lives" aria-label="剩下 ${Math.max(0, p.hearts)} 次機會">${Array.from({ length: p.maxHearts }, (_, i) => `<span style="${i < p.hearts ? '' : 'filter:grayscale(1);opacity:.3'}">🏮</span>`).join('')}</span>`
-        : p.mode === 'rush' ? `<span class="pill" style="background:var(--tint-gold);color:var(--gold-ink)">📣 ${p.first}</span>`
+        : p.mode === 'rush' ? ''
         : p.combo >= 2 ? `<span class="combo-stamp">連続<b>${p.combo}</b></span>` : '';
     // 一題一個印章格：答對蓋紅印、答錯畫一槓、目前這題亮起來
-    const track = p.mode === 'rush' ? '<div class="bar flex-1 timer"><i id="play-bar" style="width:100%"></i></div>'
+    const track = p.mode === 'rush' ? `<div class="incense flex-1"><i id="play-bar" style="width:${Math.max(0, (p.endAt - Date.now()) / p.dur * 100)}%"></i></div><span class="combo-stamp" style="transform:none">剩<b id="rush-sec">${Math.max(0, Math.ceil((p.endAt - Date.now()) / 1000))}</b>秒</span>`
         : `<div class="stamps flex-1" role="progressbar" aria-valuenow="${p.pos}" aria-valuemax="${p.queue.length}">${p.queue.map((c, i) => `<i class="${i < p.pos ? (c.result ? 'ok' : 'ng') : i === p.pos ? 'cur' : ''}"></i>`).join('')}</div>`;
     $('play-head').innerHTML = `<button onclick="quitPlay()" aria-label="離開">✕</button>${track}${right}`;
 }
@@ -2455,7 +2498,8 @@ function renderChallenge() {
         inner = `<input id="type-in" class="field jp text-center text-xl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：${esc(ch.romaji ? 'すし 或 sushi' : 'かな')}" onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitType(); }">`;
     }
     $('play-body').innerHTML = `<div class="anim-in pt-2">
-        ${p.mode === 'critic' ? `<div class="bar timer mb-3" style="height:8px"><i id="q-timer" style="width:100%"></i></div>` : ''}
+        ${p.mode === 'rush' ? `<div class="hawk"><span class="hawk-horn">📣</span><div class="hawk-crowd">${p.first ? Array.from({ length: Math.min(p.first, 40) }, (_, i) => `<i style="--c:${STREETS[i % STREETS.length].c}"></i>`).join('') : '<small>大聲叫賣！答對一題，就多一位客人圍過來</small>'}</div></div>` : ''}
+        ${p.mode === 'critic' ? `<div class="incense mb-3"><i id="q-timer" style="width:100%"></i></div>` : ''}
         <div class="q-title">${ch.retry ? '🔁 再試一次・' : ''}${esc(ch.title)}</div>
         <div class="q-tag mb-4">${big}</div>${inner}</div>`;
     $('play-foot').innerHTML = ch.kind === 'build' ? `<button id="confirm-btn" class="btn w-full text-lg" disabled onclick="submitBuild()">確認</button>`
@@ -2742,6 +2786,7 @@ function startRush() {
     p.timer = setInterval(() => {
         const left = p.endAt - Date.now(), el = $('play-bar');
         if (el) el.style.width = Math.max(0, left / p.dur * 100) + '%';
+        const sec = $('rush-sec'); if (sec) sec.textContent = Math.max(0, Math.ceil(left / 1000));
         if (left <= 0) endRush();
     }, 100);
 }
@@ -2753,7 +2798,7 @@ function endRush() {
     setPop(s, popularity(s) + pop); S.coins += coins;
     const best = score > (S.best.rush || 0); if (best) S.best.rush = score;
     save(); playSound('win');
-    showResult({ icon: '📣', title: best && score ? '叫賣新紀錄！' : '叫賣結束！', lines: [`${p.dur / 1000} 秒內答對 ${score} 題（最高 ${S.best.rush}）`, `😊 人氣 +${pop}`, `💴 +${coins}`] });
+    showResult({ icon: '📣', title: best && score ? '叫賣新紀錄！' : '叫賣結束！', lines: [`${p.dur / 1000} 秒內叫來 ${score} 位客人（最高 ${S.best.rush}）`, `😊 人氣 +${pop}`, `💴 +${coins}`] });
 }
 
 // ---------- 接單（聽客人點的商品，從貨架上挑出來） ----------
@@ -2808,7 +2853,7 @@ function renderOrder() {
             </button>
         </div>
         <div class="counter-top"></div>
-        <div class="patience"><span id="q-face" data-f="0">😊</span><div class="bar timer flex-1" style="height:9px"><i id="q-timer" style="width:100%"></i></div><span class="text-xs font-black" style="color:var(--muted)">客人的耐心</span></div>
+        <div class="patience"><span id="q-face" data-f="0">😊</span><div class="incense flex-1"><i id="q-timer" style="width:100%"></i></div><span class="text-xs font-black" style="color:var(--muted)">客人的耐心</span></div>
         <div class="text-sm font-black mb-2" style="color:var(--muted)">從貨架拿出客人要的 ${c.want.length} 件商品</div>
         ${[0, 1].map(r => `<div class="shelf-row">${c.shelf.slice(r * 3, r * 3 + 3).map((w, k) => { const i = r * 3 + k, got = c.got.includes(i), bad = c.bad.includes(i);
             return `<button class="crate ${got ? 'got' : ''} ${bad ? 'bad' : ''}" ${got || bad ? 'disabled' : ''} onclick="pickOrder(${i})">${got ? '<span class="crate-mark">✓</span>' : bad ? '<span class="crate-mark">✕</span>' : ''}<span>${esc(w.mean)}</span></button>`; }).join('')}</div><div class="shelf-board"></div>`).join('')}
@@ -3315,7 +3360,7 @@ function renderDex() {
     $('dex-body').innerHTML = `
         <input class="field mb-2" placeholder="搜尋日文、假名或中文…" value="${esc(G.dexQuery)}" oninput="G.dexQuery=this.value; renderDexList()">
         <div class="flex gap-2 overflow-x-auto noscroll pb-2">${filters.map(([k, l]) => `<button class="chip ${G.dexFilter === k ? 'active' : ''}" onclick="G.dexFilter='${k}'; renderDex()">${l}</button>`).join('')}</div>
-        <div id="dex-list" class="grid grid-cols-2 gap-2 mt-1"></div>`;
+        <div id="dex-list" class="mt-1"></div>`;
     renderDexList();
 }
 function renderDexList() {
@@ -3327,14 +3372,22 @@ function renderDexList() {
     if (q) list = list.filter(d => normJa(d.word).includes(q) || normJa(d.kana).includes(q) || String(d.mean).includes(G.dexQuery.trim()) || normRomaji(d.romaji).includes(normRomaji(G.dexQuery) || '\u0000'));
     list.sort((a, b) => (b.caught || '').localeCompare(a.caught || ''));
     G.dexList = list;
-    $('dex-list').innerHTML = list.length ? list.map((d, i) => {
-        const st = STREETS.find(s => s.id === d.street);
-        return `<button class="card p-3 text-left" onclick="openWord(${i})">
-            <div class="flex items-start justify-between gap-1"><div class="jp font-black text-lg" style="word-break:break-word;line-height:1.7">${wordRuby(d.word, d.kana)}</div><span class="text-xs">${st ? st.emoji : ''}</span></div>
-            <div class="jp text-xs" style="color:var(--muted)">${esc((showRomaji() || d.word === d.kana) ? d.romaji : '')}</div>
-            <div class="text-sm mt-1 line-2">${esc(d.mean)}</div>
-            <div class="flex gap-1 mt-2">${[1, 3, 5].map(b => `<i class="flex-1 rounded-full" style="height:5px;background:${d.box >= b ? 'var(--green)' : 'var(--line)'}"></i>`).join('')}</div>
-        </button>`; }).join('') : `<div class="col-span-2 text-center py-10" style="color:var(--muted)"><div class="text-5xl mb-2">📦</div>${dexCount() ? '沒有符合的商品' : '商品帳還是空的，到「商店街」進貨吧'}</div>`;
+    if (!list.length) {
+        $('dex-list').innerHTML = `<div class="text-center py-10" style="color:var(--muted)"><div class="text-5xl mb-2">📦</div>${dexCount() ? '沒有符合的商品' : '商品帳還是空的，到「商店街」進貨吧'}</div>`;
+        return;
+    }
+    // 帳簿：一個單字一行，右邊的紅點是熟練度（最多五顆）
+    $('dex-list').innerHTML = `<div class="ledger">
+        <div class="ledger-head"><span>品名</span><span>意思</span><span>熟練</span></div>
+        ${list.map((d, i) => {
+            const st = STREETS.find(s => s.id === d.street), due = d.due && d.due <= t, rm = (showRomaji() || d.word === d.kana) ? d.romaji : '';
+            return `<button class="ledger-row" onclick="openWord(${i})">
+                <span class="ledger-word"><span class="jp">${wordRuby(d.word, d.kana)}</span>${rm ? `<small>${esc(rm)}</small>` : ''}</span>
+                <span class="ledger-mean"><span class="line-2">${esc(d.mean)}</span>${d.needFix ? '<i class="ledger-tag ng">錯題</i>' : due ? '<i class="ledger-tag">待盤點</i>' : ''}</span>
+                <span class="ledger-dots" aria-label="熟練度 ${d.box || 0}/5">${[1, 2, 3, 4, 5].map(b => `<i class="${(d.box || 0) >= b ? 'on' : ''}"></i>`).join('')}<small>${st ? st.emoji : ''}</small></span>
+            </button>`; }).join('')}
+        <div class="ledger-foot">共 ${list.length} 項${list.length !== dexCount() ? `（全部 ${dexCount()} 項）` : ''}</div>
+    </div>`;
 }
 function openWord(i) {
     const d = G.dexList[i]; if (!d) return;
@@ -3351,23 +3404,30 @@ function openWord(i) {
 }
 function renderKanaChart() {
     const sc = G.kanaScript, ex = KANA_EXTRA[sc];
-    const cell = k => `<button class="kana-cell jp" onclick="speak('${esc(k.word.split('/')[0])}')"><b>${esc(k.word)}</b><small>${esc(k.romaji)}</small></button>`;
-    // 依母音排進 5 欄，や行、わ行的空位留白
-    let cells = '', col = 0;
-    for (const k of KANA_DECKS[sc]) {
+    // 木札：一個假名一塊，點一下聽發音
+    const fuda = k => `<button class="kana-cell fuda jp" onclick="speak('${esc(k.word.split('/')[0])}')"><b>${esc(k.word)}</b><small>${esc(k.romaji)}</small></button>`;
+    const blank = '<span class="kana-cell fuda empty"></span>';
+    const rowHTML = (label, cells, cols = 5) => `<div class="fuda-row" style="grid-template-columns:2.1rem repeat(${cols}, minmax(0, 1fr))"><span class="fuda-label jp">${esc(label)}</span>${cells.join('')}</div>`;
+    // 清音：依母音排進五欄，や行、わ行的空位留白
+    const rows = []; let cur = null, col = 0;
+    for (const k of KANA_DECKS[sc].filter(x => /^[a-z]+$/.test(x.romaji))) {
         let c = 'aiueo'.indexOf(k.romaji.slice(-1)); if (c < 0) c = 0;
-        if (c < col || (c === 0 && col > 0)) { cells += '<span class="kana-cell empty"></span>'.repeat((5 - col) % 5); col = 0; }
-        cells += '<span class="kana-cell empty"></span>'.repeat(c - col) + cell(k); col = c + 1;
-        if (col === 5) col = 0;
+        if (!cur || c < col || (c === 0 && col > 0)) { cur = { label: k.word, cells: [] }; rows.push(cur); col = 0; }
+        while (col < c) { cur.cells.push(blank); col++; }
+        cur.cells.push(fuda(k)); col = c + 1;
     }
-    const sec = (title, arr) => `<h4 class="font-black mt-5 mb-2">${title}</h4><div class="grid grid-cols-5 gap-2">${arr.map(cell).join('')}</div>`;
+    rows.forEach(r => { while (r.cells.length < 5) r.cells.push(blank); });
+    const group = (arr, n) => { const out = []; for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n)); return out; };
+    const section = (title, arr, n) => `<h4 class="fuda-title">${title}</h4>${group(arr, n).map(g => rowHTML(g[0].word.slice(0, 1), [...g.map(fuda), ...Array(n - g.length).fill(blank)], n)).join('')}`;
     $('dex-body').innerHTML = `
         <div class="flex gap-2 mb-3"><button class="chip ${sc === 'hiragana' ? 'active' : ''}" onclick="G.kanaScript='hiragana'; renderDex()">あ 平假名</button><button class="chip ${sc === 'katakana' ? 'active' : ''}" onclick="G.kanaScript='katakana'; renderDex()">ア 片假名</button>
             <button class="btn sm indigo" style="margin-left:auto" onclick="startKana('${sc}')">練習</button></div>
-        <p class="text-xs mb-2" style="color:var(--muted)">點一下假名聽發音</p>
-        <h4 class="font-black mb-2">清音</h4><div class="grid grid-cols-5 gap-2">${cells}</div>
-        ${sec('濁音', ex.dakuten)}${sec('半濁音', ex.handaku)}${sec('拗音', ex.youon)}
-        <div class="card p-3 mt-5 text-sm">${[...ex.sokuon, ...ex.choon, ...ex.special].map(k => `<div><b class="jp">${esc(k.word)}</b>（${esc(k.romaji)}）${esc(k.notes || '')}</div>`).join('')}</div>`;
+        <div class="fuda-wall">
+            <p class="text-xs mb-2" style="color:var(--muted)">像店裡牆上的品書牌，一行一根橫桿。點木札聽發音。</p>
+            <h4 class="fuda-title" style="margin-top:0">清音</h4>${rows.map(r => rowHTML(r.label, r.cells)).join('')}
+            ${section('濁音', ex.dakuten, 5)}${section('半濁音', ex.handaku, 5)}${section('拗音', ex.youon, 3)}
+        </div>
+        <div class="q-tag mt-4" style="text-align:left;padding:1.3rem 1rem .9rem"><div class="text-sm">${[...ex.sokuon, ...ex.choon, ...ex.special].map(k => `<div><b class="jp">${esc(k.word)}</b>（${esc(k.romaji)}）${esc(k.notes || '')}</div>`).join('')}</div></div>`;
 }
 
 // ============================================================
