@@ -202,7 +202,7 @@
         .move:disabled { opacity: .45; cursor: not-allowed; }
 
         .badge { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: .55rem .2rem .45rem; border-radius: 16px; background: #f6f9f4; border: 2px solid var(--line); }
-        .badge.got { background: linear-gradient(180deg, #fffbea, #fff1c2); border-color: #f3d77b; box-shadow: 0 3px 0 #e8c75a; }
+        .badge.got { background: linear-gradient(180deg, var(--tint-note), #fff1c2); border-color: #f3d77b; box-shadow: 0 3px 0 #e8c75a; }
         .badge .b-ico { font-size: 1.9rem; line-height: 1.1; }
         .badge .b-name { font-size: .65rem; font-weight: 900; text-align: center; line-height: 1.2; }
         .badge .b-bar { width: 80%; height: 4px; border-radius: 4px; background: #e3ebdf; overflow: hidden; margin-top: 2px; }
@@ -297,12 +297,12 @@
         .tab.active { color: var(--pri-d); }
         .mini.on { border-color: var(--pri); background: var(--pri-t); }
         .bar { background: #efe4d3; }
-        .badge { background: #fbf6ee; }
-        .badge .b-bar { background: #eadfce; }
+        .badge { background: var(--tint-cream); }
+        .badge .b-bar { background: var(--line); }
         .node.locked { --nc: #ddd3c5; --ncd: #c2b6a5; color: #a09282; }
         .slot { border-bottom-color: #d9cbb6; }
         .tile { text-transform: none; }
-        .opt:hover:not(:disabled) { border-color: #f1c3b6; background: #fff8f5; }
+        .opt:hover:not(:disabled) { border-color: var(--pri-line); background: #fff8f5; }
         .modal-bg { background: rgba(58, 42, 34, .5); }
         .sheet.good { background: #d7f2cf; }
 
@@ -325,7 +325,7 @@
 
         /* 會話 */
         .msg { max-width: 86%; border-radius: 18px; padding: .65rem .9rem; border: 2px solid var(--line); background: #fff; }
-        .msg.me { margin-left: auto; background: var(--indigo-t); border-color: #c5d9ec; }
+        .msg.me { margin-left: auto; background: var(--indigo-t); border-color: var(--indigo-line); }
         .chat-bar { position: fixed; left: 0; right: 0; bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 25; background: var(--bg); padding: .5rem 1rem; border-top: 2px solid var(--line); }
         .rec { animation: ring 1.2s ease-out infinite; }
 
@@ -334,6 +334,116 @@
         .tour-block { position: fixed; inset: 0; z-index: 80; }
         .tour-hole { position: fixed; z-index: 81; border-radius: 18px; pointer-events: none; transition: all .25s; box-shadow: 0 0 0 3px var(--gold), 0 0 0 9999px rgba(58, 42, 34, .62); }
         .tour-tip { position: fixed; z-index: 82; left: 50%; transform: translateX(-50%); width: calc(100% - 24px); max-width: 34rem; }
+        /* 這些顏色做成變數，深色模式才能一起換 */
+        :root { --tint-gold: #fff6d6; --gold-ink: #8a6500; --tint-cream: #fbf6ee; --tint-note: #fffbea; --note-line: #f3d77b; --tint-pink: #fff0f6; --pink-ink: #c2255c;
+            --glass: rgba(255, 255, 255, .88); --purple-line: #d6ccfa; --orange-line: #f6d9a8; --indigo-line: #c5d9ec; --pri-line: #f1c3b6; }
+        /* 店面場景：後方的街景剪影、站在店旁的店員、設備標籤 */
+        .shop-stage::before { content: ''; position: absolute; left: -6%; right: -6%; bottom: 16px; height: 92px; z-index: 0; pointer-events: none; opacity: .5;
+            background:
+                linear-gradient(var(--ground-d), var(--ground-d)) 3% 100% / 15% 58% no-repeat,
+                linear-gradient(var(--ground-d), var(--ground-d)) 20% 100% / 11% 86% no-repeat,
+                linear-gradient(var(--ground-d), var(--ground-d)) 71% 100% / 12% 78% no-repeat,
+                linear-gradient(var(--ground-d), var(--ground-d)) 86% 100% / 14% 54% no-repeat; border-radius: 10px 10px 0 0; }
+        .shop-stage > * { position: relative; z-index: 1; }
+        .scene-staff { position: absolute !important; right: 6%; bottom: 10px; z-index: 2 !important; cursor: pointer; animation: bob 3.6s ease-in-out infinite; }
+        .scene-tag { background: var(--glass); border-radius: 999px; padding: .12rem .5rem; font-size: .7rem; font-weight: 900; color: #3a2a22; }
+        /* ===== 關卡地圖：街景（一條路、兩側的批發店、盡頭的評鑑席） ===== */
+        .street { position: relative; display: grid; row-gap: 22px; padding: 34px 10px 26px; border-radius: 26px; overflow: hidden;
+            background: linear-gradient(180deg, color-mix(in srgb, var(--c) 15%, transparent) 0%, transparent 90%); }
+        .street-road { position: absolute; left: 50%; top: 0; bottom: 0; width: 58px; transform: translateX(-50%); border-radius: 6px;
+            background: repeating-linear-gradient(180deg, rgba(255, 255, 255, .75) 0 16px, transparent 16px 34px) 50% 0 / 5px 100% no-repeat, var(--road, #d9c8ac); box-shadow: inset 4px 0 0 rgba(0, 0, 0, .05), inset -4px 0 0 rgba(0, 0, 0, .05); }
+        .stall-row { position: relative; display: grid; grid-template-columns: 1fr 58px 1fr; align-items: center; }
+        .stall-row.left .stall { grid-column: 1; justify-self: end; margin-right: 10px; }
+        .stall-row.right .stall { grid-column: 3; justify-self: start; margin-left: 10px; }
+        .stall-row.center { grid-template-columns: 1fr; justify-items: center; margin-top: 6px; }
+        /* 店面到馬路的小踏板 */
+        .stall-row.left .stall::after, .stall-row.right .stall::after { content: ''; position: absolute; top: 58%; width: 12px; height: 12px; background: var(--road, #d9c8ac); }
+        .stall-row.left .stall::after { right: -11px; } .stall-row.right .stall::after { left: -11px; }
+        .stall { position: relative; width: min(132px, 100%); border: none; background: none; padding: 0; text-align: center; transition: transform .1s; }
+        .stall:active { transform: translateY(3px); }
+        .stall-roof { display: block; height: 16px; margin: 0 -7px; background: var(--cd); border-radius: 9px 9px 3px 3px; box-shadow: 0 3px 0 rgba(0, 0, 0, .13); position: relative; z-index: 1; }
+        .stall-box { display: block; background: var(--card); border: 2px solid var(--line); border-top: none; border-bottom-width: 5px; border-radius: 0 0 14px 14px; padding-bottom: 7px; }
+        .stall-noren { display: flex; gap: 3px; padding: 0 9px; }
+        .stall-noren i { flex: 1; height: 17px; background: var(--c); border-radius: 0 0 6px 6px; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12); }
+        .stall-icon { display: block; font-size: 1.7rem; line-height: 1.5; font-weight: 900; color: var(--cd); }
+        .stall-sign { display: inline-block; font-weight: 900; font-size: .95rem; padding: .05rem .55rem; border-radius: 6px; background: var(--t); color: var(--cd); letter-spacing: .08em; }
+        .stall-stars { display: block; font-size: .72rem; margin-top: 3px; letter-spacing: -1px; color: var(--muted); font-weight: 900; }
+        .stall.done .stall-icon { color: var(--green); }
+        .stall.locked { cursor: not-allowed; }
+        .stall.locked .stall-roof { background: #b9ad9d; }
+        .stall.locked .stall-noren i { background: #cfc4b5; }
+        .stall.locked .stall-box { background: repeating-linear-gradient(180deg, var(--shutter-a, #ece3d6) 0 7px, var(--shutter-b, #dfd4c4) 7px 9px); }
+        .stall.locked .stall-sign { background: rgba(255, 255, 255, .6); color: #8f8273; }
+        .stall.current .stall-box { border-color: var(--c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }
+        .stall-tag { position: absolute; top: -30px; left: 50%; transform: translateX(-50%); background: var(--card); border: 2px solid var(--line); color: var(--cd); border-radius: 10px; padding: .15rem .55rem; font-size: .78rem; font-weight: 900; white-space: nowrap; animation: float 1.6s ease-in-out infinite; z-index: 3; }
+        .stall-lantern { position: absolute; top: 12px; right: -4px; font-size: 1.25rem; z-index: 3; transform-origin: 50% 0; animation: sway 2.4s ease-in-out infinite; filter: drop-shadow(0 0 6px rgba(255, 160, 60, .8)); }
+        @keyframes sway { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+        /* 評鑑席：通過前只看得到剪影 */
+        .critic-seat { position: relative; display: flex; align-items: center; gap: 10px; width: min(300px, 100%); padding: 8px 14px 8px 8px; border-radius: 18px; text-align: left;
+            background: var(--card); border: 2px solid var(--cd); border-bottom-width: 6px; transition: transform .1s; }
+        .critic-seat:active { transform: translateY(3px); }
+        .critic-seat.locked { border-color: var(--line); cursor: not-allowed; }
+        .critic-seat.locked .seat-art { filter: brightness(0); opacity: .22; }
+        .critic-seat.current { box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 22%, transparent); }
+        .seat-art { flex-shrink: 0; line-height: 1; }
+        .seat-text { min-width: 0; }
+        .seat-title { display: block; font-weight: 900; font-size: 1.05rem; }
+        .seat-sub { display: block; font-size: .75rem; color: var(--muted); }
+
+        /* ===== 淺色區塊固定用淺色配色（深色模式下這些區塊仍是亮底） ===== */
+        .scene, .sheet, .badge.got { --ink: #3a2a22; --muted: #7d6a5c; --card: #ffffff; --line: #ecdcc6; --glass: rgba(255, 255, 255, .88); --tint-gold: #fff6d6; --gold-ink: #8a6500;
+            --green-d: #3e8e31; --red-d: #c43d3d; --orange-d: #d67e00; --blue-d: #2675b5; --pri-d: #a8321b; --green-t: #e5f5df; --red-t: #fde7e7; --tint-note: #fffbea; color: var(--ink); }
+
+        /* ===== 深色模式 ===== */
+        :root[data-theme="dark"] {
+            --bg: #1e1915; --card: #2a231e; --ink: #f4eadd; --muted: #b5a698; --line: #47392e; color-scheme: dark;
+            --green-t: #20351d; --orange-t: #3a2a12; --red-t: #3d1f1f; --blue-t: #1a2d3f; --purple-t: #2a2342; --pri-t: #41221a; --indigo-t: #1c2b3b;
+            --green-d: #8fd67f; --orange-d: #ffc670; --red-d: #ff9d9d; --blue-d: #8ecaf7; --purple-d: #c3aeff; --pri-d: #ff9f88; --indigo-d: #9ec5ec; --gold-d: #ffd866;
+            --tint-gold: #3a3012; --gold-ink: #f1d06d; --tint-cream: #332a24; --tint-note: #383015; --note-line: #6c5b1f; --tint-pink: #3e1f2c; --pink-ink: #ff9fc3;
+            --glass: rgba(42, 35, 30, .92); --purple-line: #4a3f78; --orange-line: #6b4f1c; --indigo-line: #2f4a66; --pri-line: #6b382b;
+            --road: #3a3028; --shutter-a: #2f2822; --shutter-b: #27211c;
+        }
+        /* 按鈕底下的立體邊維持原本的深色，不跟著文字色變亮 */
+        :root[data-theme="dark"] .btn { --cd: #a8321b; }
+        :root[data-theme="dark"] .btn.green { --cd: #3e8e31; } :root[data-theme="dark"] .btn.orange { --cd: #d67e00; } :root[data-theme="dark"] .btn.red { --cd: #c43d3d; }
+        :root[data-theme="dark"] .btn.blue { --cd: #2675b5; } :root[data-theme="dark"] .btn.purple { --cd: #6a4bc9; } :root[data-theme="dark"] .btn.indigo { --cd: #1f4266; }
+        :root[data-theme="dark"] .btn.white { --c: var(--card); --cd: var(--line); color: var(--ink); border-color: var(--line); }
+        :root[data-theme="dark"] .btn:disabled { --c: #4a4038; --cd: #3a322c; color: #8d8076; }
+        :root[data-theme="dark"] :is(.opt, .tile, .field, .chip, .mini, .bubble, .msg, .kana-cell, .mfront, .tabbar, .move, .start-tag, .act) { background: var(--card); color: var(--ink); }
+        :root[data-theme="dark"] .bubble::after { background: var(--card); }
+        :root[data-theme="dark"] .chip.active { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+        :root[data-theme="dark"] .mini.on { background: var(--pri-t); }
+        :root[data-theme="dark"] .msg.me { background: var(--indigo-t); border-color: var(--indigo-line); }
+        :root[data-theme="dark"] .opt.ok { background: var(--green-t); color: var(--green-d); } :root[data-theme="dark"] .opt.bad { background: var(--red-t); color: var(--red-d); }
+        :root[data-theme="dark"] .opt:hover:not(:disabled) { background: #332b25; border-color: var(--pri-line); }
+        :root[data-theme="dark"] :is(.bar, .badge .b-bar) { background: #3b3028; }
+        :root[data-theme="dark"] .badge { background: #2f2721; }
+        :root[data-theme="dark"] .slot { border-bottom-color: #5a4a3d; }
+        :root[data-theme="dark"] .modal-bg { background: rgba(0, 0, 0, .62); }
+        :root[data-theme="dark"] .stall.locked .stall-roof { background: #4a4038; } :root[data-theme="dark"] .stall.locked .stall-noren i { background: #3d342d; }
+        :root[data-theme="dark"] .stall.locked .stall-sign { background: rgba(0, 0, 0, .25); color: #9a8c7e; }
+        :root[data-theme="dark"] .scene .act, :root[data-theme="dark"] .scene .bubble, :root[data-theme="dark"] .sheet .btn.white { background: #fff; color: #3a2a22; }
+        :root[data-theme="dark"] .scene .bubble::after { background: #fff; }
+
+        /* ===== 寬螢幕：中間一欄像一塊招牌板，兩側鋪上青海波紋 ===== */
+        @media (min-width: 900px) {
+            body { background:
+                radial-gradient(circle at 50% 100%, transparent 9px, var(--wave, rgba(217, 72, 43, .07)) 10px 11px, transparent 12px) 0 0 / 28px 14px,
+                radial-gradient(circle at 0 100%, transparent 9px, var(--wave, rgba(217, 72, 43, .07)) 10px 11px, transparent 12px) 14px 7px / 28px 14px,
+                var(--bg-outer, #f3e6cf); }
+            #app { background: var(--bg); box-shadow: 0 0 0 2px var(--line), 0 24px 70px rgba(58, 42, 34, .16); }
+            .tabbar, .chat-bar { left: 50%; right: auto; width: 100%; max-width: 36rem; transform: translateX(-50%); border-left: 2px solid var(--line); border-right: 2px solid var(--line); }
+        }
+        :root[data-theme="dark"] { --bg-outer: #15110e; --wave: rgba(255, 159, 136, .06); }
+        /* 學習日曆 */
+        .heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 3px; }
+        .heat { display: inline-block; aspect-ratio: 1; min-width: 9px; border-radius: 3px; background: var(--line); }
+        .heatmap .heat { width: 100%; }
+        .heat.h1 { background: color-mix(in srgb, var(--green) 30%, var(--line)); } .heat.h2 { background: color-mix(in srgb, var(--green) 55%, var(--line)); }
+        .heat.h3 { background: color-mix(in srgb, var(--green) 80%, var(--line)); } .heat.h4 { background: var(--green); }
+        /* 漢字上方的假名 */
+        ruby { ruby-position: over; }
+        rt { font-size: .45em; font-weight: 700; color: var(--muted); letter-spacing: 0; user-select: none; }
         .line-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .border-2 { border-width: 2px; border-style: solid; }
         .col-span-2 { grid-column: span 2 / span 2; }
@@ -357,7 +467,7 @@
             </button>
             <div class="flex items-center gap-1.5">
                 <span class="pill" style="background:var(--orange-t);color:var(--orange-d)" title="連續天數">🔥 <span id="top-streak">0</span></span>
-                <span class="pill" style="background:#fff6d6;color:#a67c00" title="日圓">💴 <span id="top-coins">0</span></span>
+                <span class="pill" style="background:var(--tint-gold);color:var(--gold-ink)" title="日圓">💴 <span id="top-coins">0</span></span>
             </div>
         </div>
     </header>
@@ -418,6 +528,7 @@ const TIER_LV = [1, 5, 10];
 const LOT_NEED = 20;
 const LOT_PRICE = 1500;
 const MAX_LOTS = 3;
+const lotPrice = () => LOT_PRICE + 1000 * Math.max(0, S.shops.length + S.lots.length - 1);
 const SRS_DAYS = [0, 1, 3, 7, 14, 30];
 const CLEAN_COOLDOWN = 30 * 60 * 1000;
 
@@ -450,6 +561,53 @@ function withRomaji(options, pool, key = 'word') {
     options.forEach(o => { const x = pool.find(p => p[key] === o.label); if (x && x.romaji) o.sub = x.romaji; });
     return options;
 }
+// ---------- 外觀（深色模式） ----------
+const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
+function applyTheme() {
+    const dark = S.theme === 'dark' || (S.theme !== 'light' && darkMedia.matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1e1915' : '#fbf3e4');
+}
+darkMedia.addEventListener?.('change', applyTheme);
+function cycleTheme() {
+    S.theme = { auto: 'light', light: 'dark', dark: 'auto' }[S.theme || 'auto'];
+    applyTheme(); save(); renderMe();
+}
+
+// ---------- 口說跟讀 ----------
+const canSpeak = () => S.speakOn !== false && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+function lev(a, b) {
+    const m = a.length, n = b.length; if (!m || !n) return m + n;
+    let prev = Array.from({ length: n + 1 }, (_, j) => j);
+    for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; }
+    return prev[n];
+}
+// 語音辨識可能回傳漢字或假名，兩種都比；容許大約三分之一的誤差
+function speakMatch(heard, w) {
+    const a = normJa(heard); if (!a) return false;
+    return [w.word, w.kana].map(normJa).filter(Boolean).some(t => a === t || a.includes(t) || lev(a, t) <= Math.floor(t.length * .34));
+}
+
+// ---------- 漢字上方標假名 ----------
+const isKanaCh = c => /[\u3040-\u30ffー]/.test(c);
+// 單字：把讀音標在漢字上方，前後相同的假名（お茶 的 お、食べる 的 べる）不重複標
+function wordRuby(word, kana) {
+    if (!kana || word === kana || !hasCJK(word)) return esc(word);
+    const w = [...word], k = [...kana];
+    let pre = 0;
+    while (pre < w.length - 1 && pre < k.length - 1 && isKanaCh(w[pre]) && kataToHira(w[pre]) === kataToHira(k[pre])) pre++;
+    let suf = 0;
+    while (suf < w.length - pre - 1 && suf < k.length - pre - 1 && isKanaCh(w[w.length - 1 - suf]) && kataToHira(w[w.length - 1 - suf]) === kataToHira(k[k.length - 1 - suf])) suf++;
+    const core = w.slice(pre, w.length - suf).join(''), rt = k.slice(pre, k.length - suf).join('');
+    if (!core || !rt) return esc(word);
+    return `${esc(w.slice(0, pre).join(''))}<ruby>${esc(core)}<rt>${esc(rt)}</rt></ruby>${esc(w.slice(w.length - suf).join(''))}`;
+}
+// 句子：Claude 回傳「領収書[りょうしゅうしょ]をお願[ねが]いします。」這種標記，轉成假名標註
+const stripRuby = s => String(s || '').replace(/\[[^\]\[]*\]/g, '');
+function rubyText(s) { return esc(s).replace(/([\u4e00-\u9fff々〆ヶ]+)\[([^\]\[]+)\]/g, '<ruby>$1<rt>$2</rt></ruby>'); }
+const validRuby = (ruby, plain) => typeof ruby === 'string' && ruby.includes('[') && stripRuby(ruby).replace(/\s+/g, '') === String(plain || '').replace(/\s+/g, '');
+function exHTML(w) { return validRuby(w.exampleRuby, w.example) ? rubyText(w.exampleRuby) : esc(w.example); }
+
 // 單一假名的羅馬拼音對照（第一次用到時從五十音資料建立）
 let KANA_RM = null;
 function kanaRm(c) {
@@ -547,6 +705,7 @@ const ACHIEVEMENTS = [
     { id: 't3', icon: '🏯', name: '名店誕生', desc: '有一間店改裝到最終階段', v: () => S.shops.some(s => tierIndex(s) >= 2) ? 1 : 0, goal: 1, coins: 1500 },
     { id: 'ch20', icon: '💬', name: '能說會道', desc: '會話中用日文回 20 句', v: () => S.totals.chats, goal: 20, coins: 500 },
     { id: 'g10', icon: '📐', name: '文法修行', desc: '完成 10 次文法道場', v: () => S.totals.grammar, goal: 10, coins: 600 },
+    { id: 'ms5', icon: '🎯', name: '使命必達', desc: '完成 5 次會話任務', v: () => S.totals.missions || 0, goal: 5, coins: 1000 },
     { id: 'ow10', icon: '🎓', name: '資深店主', desc: '店主升到 Lv.10', v: () => ownerLevel().lv, goal: 10, coins: 1000 },
     { id: 'nr1', icon: '🎏', name: '開枝散葉', desc: '完成 1 次暖簾分け', v: () => S.totals.noren || 0, goal: 1, coins: 2000 },
     { id: 'br2', icon: '🧭', name: '各有風格', desc: '2 間店選了經營路線', v: () => S.shops.filter(s => s.branch && tierIndex(s) === 2).length, goal: 2, coins: 1500 },
@@ -899,7 +1058,7 @@ const hasKana = s => /[぀-ヿ]/.test(s);
 const hasCJK = s => /[一-鿿]/.test(s);
 
 // ============================================================
-// 美術：emoji 換成 Microsoft Fluent Emoji 3D 圖示（MIT 授權），載入失敗時退回 emoji 文字
+// 美術：emoji 換成 Microsoft Fluent Emoji 3D 圖示（MIT 授權；已縮小放在 icons/fe/），載入失敗時退回 emoji 文字
 // ============================================================
 const FLUENT = {"⏰":"Alarm clock|alarm_clock","⏱":"Stopwatch|stopwatch","☁️":"Cloud|cloud","☕":"Hot beverage|hot_beverage","♨️":"Hot springs|hot_springs","⚔️":"Crossed swords|crossed_swords","⚖️":"Balance scale|balance_scale","⚙️":"Gear|gear","⚠️":"Warning|warning","⚡":"High voltage|high_voltage","⚾":"Baseball|baseball","⛄":"Snowman without snow|snowman_without_snow","⛰️":"Mountain|mountain","⛱️":"Umbrella on ground|umbrella_on_ground","✈️":"Airplane|airplane","✏️":"Pencil|pencil","✨":"Sparkles|sparkles","❄️":"Snowflake|snowflake","❌":"Cross mark|cross_mark","❓":"Red question mark|red_question_mark","❤️":"Red heart|red_heart","⬆️":"Up arrow|up_arrow","⬇️":"Down arrow|down_arrow","⬜":"White large square|white_large_square","⭐":"Star|star","🃏":"Joker|joker","🌈":"Rainbow|rainbow","🌋":"Volcano|volcano","🌙":"Crescent moon|crescent_moon","🌪️":"Tornado|tornado","🌱":"Seedling|seedling","🌲":"Evergreen tree|evergreen_tree","🌳":"Deciduous tree|deciduous_tree","🌴":"Palm tree|palm_tree","🌷":"Tulip|tulip","🌸":"Cherry blossom|cherry_blossom","🌼":"Blossom|blossom","🌾":"Sheaf of rice|sheaf_of_rice","🌿":"Herb|herb","🍀":"Four leaf clover|four_leaf_clover","🍃":"Leaf fluttering in wind|leaf_fluttering_in_wind","🍄":"Mushroom|mushroom","🍎":"Red apple|red_apple","🍖":"Meat on bone|meat_on_bone","🍩":"Doughnut|doughnut","🍬":"Candy|candy","🍭":"Lollipop|lollipop","🍰":"Shortcake|shortcake","🍽️":"Fork and knife|fork_and_knife","🎀":"Ribbon|ribbon","🎃":"Jack-o-lantern|jack-o-lantern","🎄":"Christmas tree|christmas_tree","🎉":"Party popper|party_popper","🎓":"Graduation cap|graduation_cap","🎤":"Microphone|microphone","🎧":"Headphone|headphone","🎨":"Artist palette|artist_palette","🎩":"Top hat|top_hat","🎫":"Ticket|ticket","🎬":"Clapper board|clapper_board","🎮":"Video game|video_game","🎵":"Musical note|musical_note","🏅":"Sports medal|sports_medal","🏆":"Trophy|trophy","🏋️":"!Person lifting weights|person_lifting_weights","🏔️":"Snow-capped mountain|snow-capped_mountain","🏖️":"Beach with umbrella|beach_with_umbrella","🏙️":"Cityscape|cityscape","🏛️":"Classical building|classical_building","🏡":"House with garden|house_with_garden","🏥":"Hospital|hospital","🏦":"Bank|bank","🏨":"Hotel|hotel","🏯":"Japanese castle|japanese_castle","🐇":"Rabbit|rabbit","🐈":"Cat|cat","🐉":"Dragon|dragon","🐊":"Crocodile|crocodile","🐌":"Snail|snail","🐗":"Boar|boar","🐙":"Octopus|octopus","🐚":"Spiral shell|spiral_shell","🐛":"Bug|bug","🐞":"Lady beetle|lady_beetle","🐟":"Fish|fish","🐢":"Turtle|turtle","🐣":"Hatching chick|hatching_chick","🐦":"Bird|bird","🐧":"Penguin|penguin","🐬":"Dolphin|dolphin","🐭":"Mouse face|mouse_face","🐰":"Rabbit face|rabbit_face","🐱":"Cat face|cat_face","🐲":"Dragon face|dragon_face","🐳":"Spouting whale|spouting_whale","🐺":"Wolf|wolf","🐻":"Bear|bear","🐾":"Paw prints|paw_prints","👀":"Eyes|eyes","👂":"!Ear|ear","👉":"!Backhand index pointing right|backhand_index_pointing_right","👊":"!Oncoming fist|oncoming_fist","👋":"!Waving hand|waving_hand","👑":"Crown|crown","👓":"Glasses|glasses","👕":"T-shirt|t-shirt","👗":"Dress|dress","👻":"Ghost|ghost","👾":"Alien monster|alien_monster","💇":"!Person getting haircut|person_getting_haircut","💎":"Gem stone|gem_stone","💕":"Two hearts|two_hearts","💗":"Growing heart|growing_heart","💚":"Green heart|green_heart","💞":"Revolving hearts|revolving_hearts","💤":"Zzz|zzz","💥":"Collision|collision","💦":"Sweat droplets|sweat_droplets","💧":"Droplet|droplet","💪":"!Flexed biceps|flexed_biceps","💫":"Dizzy|dizzy","💬":"Speech balloon|speech_balloon","💭":"Thought balloon|thought_balloon","💰":"Money bag|money_bag","💼":"Briefcase|briefcase","📅":"Calendar|calendar","📍":"Round pushpin|round_pushpin","📏":"Straight ruler|straight_ruler","📒":"Ledger|ledger","📓":"Notebook|notebook","📔":"Notebook with decorative cover|notebook_with_decorative_cover","📕":"Closed book|closed_book","📖":"Open book|open_book","📗":"Green book|green_book","📘":"Blue book|blue_book","📙":"Orange book|orange_book","📚":"Books|books","📞":"Telephone receiver|telephone_receiver","📮":"Postbox|postbox","📱":"Mobile phone|mobile_phone","🔁":"Repeat button|repeat_button","🔄":"Counterclockwise arrows button|counterclockwise_arrows_button","🔊":"Speaker high volume|speaker_high_volume","🔑":"Key|key","🔔":"Bell|bell","🔥":"Fire|fire","🔧":"Wrench|wrench","🔬":"Microscope|microscope","🕶️":"Sunglasses|sunglasses","🕸️":"Spider web|spider_web","🖼️":"Framed picture|framed_picture","🗂️":"Card index dividers|card_index_dividers","🗑️":"Wastebasket|wastebasket","🗓️":"Spiral calendar|spiral_calendar","🗡️":"Dagger|dagger","🗣️":"Speaking head|speaking_head","🗺️":"World map|world_map","😊":"Smiling face with smiling eyes|smiling_face_with_smiling_eyes","😢":"Crying face|crying_face","😣":"Persevering face|persevering_face","😵‍💫":"Face with spiral eyes|face_with_spiral_eyes","🚆":"Train|train","🚕":"Taxi|taxi","🛍️":"Shopping bags|shopping_bags","🛡️":"Shield|shield","🟩":"Green square|green_square","🤍":"White heart|white_heart","🤖":"Robot|robot","🤚":"!Raised back of hand|raised_back_of_hand","🤡":"Clown face|clown_face","🥇":"1st place medal|1st_place_medal","🥚":"Egg|egg","🥦":"Broccoli|broccoli","🦀":"Crab|crab","🦁":"Lion|lion","🦄":"Unicorn|unicorn","🦅":"Eagle|eagle","🦈":"Shark|shark","🦉":"Owl|owl","🦊":"Fox|fox","🦋":"Butterfly|butterfly","🦎":"Lizard|lizard","🦑":"Squid|squid","🦕":"Sauropod|sauropod","🦖":"T-rex|t-rex","🦚":"Peacock|peacock","🦜":"Parrot|parrot","🦝":"Raccoon|raccoon","🦠":"Microbe|microbe","🦩":"Flamingo|flamingo","🧁":"Birthday cake|birthday_cake","🧢":"Billed cap|billed_cap","🧣":"Scarf|scarf","🧩":"Puzzle piece|puzzle_piece","🧭":"Compass|compass","🧺":"Basket|basket","🩹":"Adhesive bandage|adhesive_bandage","🪐":"Ringed planet|ringed_planet","🪙":"Coin|coin","🪨":"Rock|rock","🫧":"Bubbles|bubbles","🅰️":"A button blood type|a_button_blood_type","🎯":"Bullseye|bullseye","🎾":"Tennis|tennis","🏠":"House|house","🏰":"Castle|castle","💡":"Light bulb|light_bulb","🔍":"Magnifying glass tilted left|magnifying_glass_tilted_left","🔒":"Locked|locked","🔓":"Unlocked|unlocked","😋":"Face savoring food|face_savoring_food","😵":"Knocked-out face|knocked-out_face","🚩":"Triangular flag|triangular_flag","🛒":"Shopping cart|shopping_cart","🥺":"Pleading face|pleading_face"};
 Object.assign(FLUENT, {
@@ -912,13 +1071,12 @@ Object.assign(FLUENT, {
     "🚲": "Bicycle|bicycle", "🏬": "Department store|department_store", "🗼": "Tokyo tower|tokyo_tower", "🌟": "Glowing star|glowing_star", "💯": "Hundred points|hundred_points",
     "🏘️": "Houses|houses", "📐": "Triangular ruler|triangular_ruler", "🏚️": "Derelict house|derelict_house", "🪧": "Placard|placard", "📝": "Memo|memo", "🈁": "Japanese here button|japanese_here_button", "🛎️": "Bellhop bell|bellhop_bell", "🎏": "Carp streamer|carp_streamer", "📰": "Newspaper|newspaper", "🎁": "Wrapped gift|wrapped_gift", "🧊": "Ice|ice", "🪑": "Chair|chair", "👤": "Bust in silhouette|bust_in_silhouette", "🙇": "!Person bowing|person_bowing"
 });
-const FLUENT_CDN = 'https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/';
+const FLUENT_DIR = 'icons/fe/';
 function fluentUrl(e) {
-    const v = FLUENT[e] || FLUENT[e + '️'] || FLUENT[e.replace(/️/g, '')];
+    const v = FLUENT[e] || FLUENT[e + '\uFE0F'] || FLUENT[e.replace(/\uFE0F/g, '')];
     if (!v) return null;
     const skin = v[0] === '!';
-    const [folder, slug] = (skin ? v.slice(1) : v).split('|');
-    return `${FLUENT_CDN}${encodeURIComponent(folder)}/${skin ? 'Default/' : ''}3D/${slug}_3d${skin ? '_default' : ''}.png`;
+    return `${FLUENT_DIR}${(skin ? v.slice(1) : v).split('|')[1]}${skin ? '_default' : ''}.webp`;
 }
 const FLUENT_RE = new RegExp('(' + Object.keys(FLUENT)
     .flatMap(k => [k, k.replace(/️/g, '')])
@@ -985,7 +1143,7 @@ function artFail(img) {
 }
 
 function toast(msg, type = 'info', ms = 2600) {
-    const color = { info: ['#fff', 'var(--ink)'], good: ['#d7f2cf', 'var(--green-d)'], bad: ['#fbdcdc', 'var(--red-d)'], gold: ['#fff1c2', '#8a6500'] }[type];
+    const color = { info: ['var(--card)', 'var(--ink)'], good: ['#d7f2cf', 'var(--green-d)'], bad: ['#fbdcdc', 'var(--red-d)'], gold: ['#fff1c2', 'var(--gold-ink)'] }[type];
     const el = document.createElement('div');
     el.className = 'toast card px-4 py-3 text-sm font-black shadow-lg pointer-events-auto w-full text-center';
     el.style.background = color[0]; el.style.color = color[1];
@@ -1005,7 +1163,7 @@ function defaultState() {
         progress: {}, dex: {}, legacy: [], grammarSeen: [],
         daily: { date: '', new: 0, correct: 0, chat: 0, claimed: [] },
         totals: { correct: 0, answered: 0, stages: 0, chats: 0, critics: 0, grammar: 0, perfect: 0, kana: 0, orders: 0, matches: 0, stars: 0 },
-        ach: [], best: { rush: 0 }, staff: {}, skills: {}, ownerLv: 1
+        ach: [], best: { rush: 0 }, staff: {}, skills: {}, ownerLv: 1, seen: {}, hist: {}
     };
 }
 function loadState() {
@@ -1025,6 +1183,8 @@ function loadState() {
         if (!s.lastCollect) s.lastCollect = Date.now();
         if (!s.staff || typeof s.staff !== 'object' || Array.isArray(s.staff)) s.staff = {};
         if (!s.skills || typeof s.skills !== 'object' || Array.isArray(s.skills)) s.skills = {};
+        if (!raw.seen || typeof raw.seen !== 'object') s.seen = null;   // 舊存檔：交給 checkUnlocks 一次補記
+        if (!s.hist || typeof s.hist !== 'object') s.hist = {};
         return s;
     }
     // 第一次開啟：把舊版 LinguaMax 的進度帶過來（舊資料保留不刪）
@@ -1044,9 +1204,10 @@ const G = { tab: 'home', play: null, modalQueue: [], prefetch: {}, chat: null, d
 fluentOn = S.fluent !== false;
 
 let save = function () {
-    checkAchievements(); checkRank(); checkOwner();
+    checkAchievements(); checkRank(); checkOwner(); checkUnlocks();
     safeSet(STORE_KEY, JSON.stringify(S));
     renderTop();
+    cloudAutoSync();
 };
 function ensureDaily() {
     const t = dateStr();
@@ -1060,6 +1221,13 @@ function markActive() {
     S.lastActive = t;
 }
 function dexCount() { return Object.keys(S.dex).length; }
+function histAdd(key, n) {
+    if (!S.hist || typeof S.hist !== 'object') S.hist = {};
+    const t = dateStr(), d = S.hist[t] || (S.hist[t] = { c: 0, n: 0 });
+    d[key] = (d[key] || 0) + n;
+    const keys = Object.keys(S.hist).sort();
+    while (keys.length > 140) delete S.hist[keys.shift()];
+}
 function checkAchievements() {
     for (const a of ACHIEVEMENTS) {
         if (S.ach.includes(a.id)) continue;
@@ -1128,7 +1296,7 @@ function checkOwner() {
 }
 function ownerHTML() {
     const o = ownerLevel(), pts = skillPoints();
-    return `<div class="card p-4 mt-1 flex items-center gap-3" style="background:var(--pri-t);border-color:#f1c3b6"><div class="text-4xl">🎓</div>
+    return `<div class="card p-4 mt-1 flex items-center gap-3" style="background:var(--pri-t);border-color:var(--pri-line)"><div class="text-4xl">🎓</div>
         <div class="flex-1 min-w-0"><div class="font-black">店主 Lv.${o.lv}</div>
             <div class="bar mt-1" style="height:8px"><i style="width:${o.cur / o.need * 100}%;background:var(--pri)"></i></div>
             <div class="text-xs mt-1" style="color:var(--muted)">再答對 ${o.need - o.cur} 題升級${pts > 0 ? `・有 ${pts} 點技能點可用` : ''}</div></div>
@@ -1221,7 +1389,7 @@ function weeklyHTML() {
                 <div class="flex-1 min-w-0"><div class="text-sm font-black">${q.text}</div>
                     <div class="flex items-center gap-2 mt-1"><div class="bar flex-1" style="height:10px"><i style="width:${v / q.target * 100}%;background:var(--indigo)"></i></div><span class="text-xs" style="color:var(--muted)">${v}/${q.target}</span></div></div>
                 ${claimed ? '<span class="text-sm" style="color:var(--muted)">已領取 ✓</span>' : `<button class="btn sm ${done ? 'orange' : ''}" ${done ? '' : 'disabled'} onclick="claimWeekly('${q.id}')">💴 ${q.reward}</button>`}</div>`; }).join('')}</div>
-        <div class="rounded-2xl p-3 mt-3 flex items-center gap-3" style="background:#fffbea"><div class="text-2xl">🎁</div>
+        <div class="rounded-2xl p-3 mt-3 flex items-center gap-3" style="background:var(--tint-note)"><div class="text-2xl">🎁</div>
             <div class="flex-1 text-sm"><span class="font-black">全部完成的大獎</span><span class="block text-xs" style="color:var(--muted)">💴 1500・🥩 頂級和牛 ×2</span></div>
             ${grand ? '<span class="text-sm" style="color:var(--muted)">已領取 ✓</span>' : `<button class="btn sm ${all ? 'orange' : ''}" ${all ? '' : 'disabled'} onclick="claimWeekly('grand')">領取</button>`}</div>
     </div>`;
@@ -1280,21 +1448,6 @@ function heartGift(s) {
         <div class="text-2xl mt-1">${'❤️'.repeat(n)}</div>
         <div class="mt-3 font-black space-y-1"><div>💴 +${coins}</div><div>${sup.e} ${sup.name} ×${qty}</div><div>⭐ 這間店的評價加成變成 +${n * 3}%</div></div>
         <button class="btn w-full mt-4" onclick="closeModal()">ありがとう！</button></div>`); playSound('coin'); });
-}
-function shopExtraHTML(s) {
-    const st = STREETS.find(x => x.id === s.loc && prog(x.id).boss), final = tierIndex(s) === 2, h = hearts(s);
-    return `<div class="rounded-2xl p-2 text-sm text-center" style="background:#fff0f6;color:#c2255c">💞 常客 ${h ? '❤️'.repeat(h) : '0 顆心'}：這間店的評價 +${h * 3}%${h < 5 ? '（每多一顆心 +3%，還會送禮）' : ''}</div>
-        <div class="font-black mt-4 mb-1">📍 店址</div>
-        <button class="card p-2 w-full flex items-center gap-2 text-left" onclick="openLocPicker('${s.id}')">
-            <div class="flex-1 min-w-0 text-sm">${st ? `<span class="font-black">${st.emoji} ${st.name}</span><span class="block text-xs" style="color:var(--muted)">營業額 +${Math.round(locBonus(s) * 100)}%</span>` : '<span style="color:var(--muted)">還沒選店址（路邊擺攤，沒有加成）</span>'}</div>
-            <span class="text-xs font-black" style="color:var(--pri-d)">更換 ›</span></button>
-        <div class="font-black mt-4 mb-1">🧭 經營路線</div>
-        ${final ? Object.entries(BRANCHES).map(([k, b]) => { const on = s.branch === k;
-            return `<button class="card p-2 w-full flex items-center gap-2 text-left mt-1.5" style="${on ? 'border-color:var(--pri);background:var(--pri-t)' : ''}" onclick="setBranch('${s.id}', '${k}')">
-                <div class="text-2xl text-center" style="width:2.2rem">${b.e}</div>
-                <div class="flex-1 min-w-0"><div class="text-sm font-black">${b.name}</div><div class="text-xs" style="color:var(--muted)">${b.desc}</div></div>
-                <span class="text-xs font-black" style="color:${on ? 'var(--pri-d)' : 'var(--muted)'}">${on ? '目前路線 ✓' : s.branch ? `💴 ${BRANCH_SWITCH}` : '選擇'}</span></button>`; }).join('')
-            : `<div class="text-sm" style="color:var(--muted)">店鋪改裝到最終階段（Lv.${TIER_LV[2]}）後，可以選「老舖」或「潮流」路線。</div>`}`;
 }
 function setBranch(sid, b) {
     const s = S.shops.find(x => x.id === sid);
@@ -1359,28 +1512,94 @@ function goodsSlots(s) { return 2 + tierIndex(s) * 2; }
 function shopGoods(s) { return (s.goods || []).filter(k => S.dex[k]).slice(0, goodsSlots(s)); }
 function goodFresh(d) { return !d.due || d.due >= dateStr(); }
 function goodsBonus(s) { return shopGoods(s).reduce((a, k) => { const d = S.dex[k]; return a + (goodFresh(d) ? (d.box || 0) * .04 : 0); }, 0); }
-function shopIncome(s) {
-    return [20, 45, 90][tierIndex(s)] * (.5 + freshness(s) / 200 + popularity(s) / 200) * (1 + .2 * upLv(s, 'seat')) * (staffSkill(s) === 'income' ? 1.15 : 1) * (1 + goodsBonus(s)) * (s.branch === 'shinise' && tierIndex(s) === 2 ? 1.2 : 1) * (1 + locBonus(s)) * (topicIs('sale') ? 1.3 : 1) * (1 + noren(s) * .25);
+// 各種加成相加後再乘上去（不是彼此相乘），後期才不會爆量
+function incomeBonus(s) {
+    return .2 * upLv(s, 'seat') + (staffSkill(s) === 'income' ? .15 : 0) + goodsBonus(s) + (s.branch === 'shinise' && tierIndex(s) === 2 ? .2 : 0)
+        + locBonus(s) + (topicIs('sale') ? .3 : 0) + noren(s) * .25 + townRank() * .1;
 }
-function shopManageHTML(s) {
-    const st = staffOf(s), slots = goodsSlots(s), goods = shopGoods(s), t = tierIndex(s);
-    return `<div class="text-left mt-4">
-        ${shopExtraHTML(s)}
-        <div class="font-black mt-4 mb-1">🔧 設備升級</div>
+function shopIncome(s) { return [20, 45, 90][tierIndex(s)] * (.5 + freshness(s) / 200 + popularity(s) / 200) * (1 + incomeBonus(s)); }
+// ---------- 逐步解鎖：玩到哪裡，功能開到哪裡；每開一項跳一次說明 ----------
+const UNLOCKS = [
+    { id: 'open', when: () => S.totals.stages >= 1, icon: '🛎️', title: '今日營業開張', text: '學到單字了，可以開始做生意。首頁多了「今日營業」：接單是聽客人用日文點什麼，從貨架挑出來；陳列配對是翻牌把商品和意思配成對。兩個都不需要網路。' },
+    { id: 'goods', when: () => dexCount() >= 3, icon: '📦', title: '可以把商品上架了', text: '點任何一間店，切到「貨架」，把學過的單字擺上去。單字越熟練，營業額越高；到期沒盤點的商品會過期，不計加成。' },
+    { id: 'topic', when: () => S.totals.stages >= 2, icon: '📰', title: '今日話題', text: '每天輪替一個全店加成，例如營業額變多、盤點日圓加倍。會顯示在首頁店面下方。' },
+    { id: 'upgrade', when: () => S.shops.some(s => levelInfo(s).lv >= 2), icon: '🔧', title: '設備升級', text: '店鋪升級了。點店鋪切到「經營」，可以用日圓升級冷藏庫、招牌和座位。' },
+    { id: 'weekly', when: () => S.totals.stages >= 3, icon: '🗓️', title: '本週目標', text: '首頁的任務多了「本週」分頁。四項目標都領完，還有一份大獎。' },
+    { id: 'skills', when: () => ownerLevel().lv >= 2, icon: '🎓', title: '店主技能', text: '你這位店主升級了，拿到技能點。到「我的」分頁最上方學技能，例如選擇題的提示、評鑑多幾顆心。' },
+    { id: 'staff', when: () => S.totals.critics >= 1, icon: '👤', title: '店員與店址', text: '通過評鑑的評論家成了常客。點店鋪切到「經營」，可以請他當店員，也可以把店開到那條街上，兩者都有加成。再點一次已通過的評論家，還能挑戰沒有選項的星級評鑑。' },
+    { id: 'branch', when: () => S.shops.some(s => tierIndex(s) === 2), icon: '🧭', title: '經營路線', text: '有店鋪改裝到最終階段了。到那間店的「經營」分頁，可以選「老舖」或「潮流」路線，第一次免費。' },
+    { id: 'noren', when: () => S.shops.some(s => levelInfo(s).lv >= 15 || noren(s) > 0), icon: '🎏', title: '暖簾分け', text: '店鋪到 Lv.20 可以「暖簾分け」：回到 Lv.1，換取永久的營業額與評價加成。入口在那間店的「經營」分頁最下方。' }
+];
+const has = id => !!(S.seen && S.seen[id]);
+function checkUnlocks() {
+    // 舊存檔第一次遇到這套機制：已經達成的直接視為看過，不補跳一堆說明
+    if (!S.seen) { S.seen = {}; UNLOCKS.forEach(u => { try { if (u.when()) S.seen[u.id] = 1; } catch {} }); return; }
+    if (!S.shops.length) return;
+    for (const u of UNLOCKS) {
+        let ok = false; try { ok = u.when(); } catch {}
+        if (!ok || S.seen[u.id]) continue;
+        S.seen[u.id] = 1;
+        queueModal(() => { showModal(`<div class="text-center"><div class="text-6xl">${u.icon}</div>
+            <div class="text-sm font-black mt-2" style="color:var(--pri-d)">新功能開放</div>
+            <h3 class="text-2xl font-black mt-1">${u.title}</h3>
+            <p class="text-sm mt-2 leading-relaxed" style="color:var(--muted)">${u.text}</p>
+            <button class="btn w-full mt-4" onclick="closeModal(); render()">知道了</button></div>`, { sticky: true }); playSound('coin'); });
+    }
+}
+
+// ---------- 店鋪頁：概況／經營／貨架 三個分頁 ----------
+function shopBondHTML(s) {
+    const h = hearts(s);
+    return `<div class="rounded-2xl p-2 text-sm text-center mt-3" style="background:var(--tint-pink);color:var(--pink-ink)">💞 常客 ${h ? '❤️'.repeat(h) : '0 顆心'}：這間店的評價 +${h * 3}%${h < 5 ? '（每多一顆心 +3%，還會送禮）' : ''}</div>`;
+}
+function shopLocHTML(s) {
+    const st = STREETS.find(x => x.id === s.loc && prog(x.id).boss);
+    return `<div class="font-black mt-4 mb-1">📍 店址</div>
+        <button class="card p-2 w-full flex items-center gap-2 text-left" onclick="openLocPicker('${s.id}')">
+            <div class="flex-1 min-w-0 text-sm">${st ? `<span class="font-black">${st.emoji} ${st.name}</span><span class="block text-xs" style="color:var(--muted)">營業額 +${Math.round(locBonus(s) * 100)}%</span>` : '<span style="color:var(--muted)">還沒選店址（路邊擺攤，沒有加成）</span>'}</div>
+            <span class="text-xs font-black" style="color:var(--pri-d)">更換 ›</span></button>`;
+}
+function shopBranchHTML(s) {
+    const final = tierIndex(s) === 2;
+    return `<div class="font-black mt-4 mb-1">🧭 經營路線</div>
+        ${final ? Object.entries(BRANCHES).map(([k, b]) => { const on = s.branch === k;
+            return `<button class="card p-2 w-full flex items-center gap-2 text-left mt-1.5" style="${on ? 'border-color:var(--pri);background:var(--pri-t)' : ''}" onclick="setBranch('${s.id}', '${k}')">
+                <div class="text-2xl text-center" style="width:2.2rem">${b.e}</div>
+                <div class="flex-1 min-w-0"><div class="text-sm font-black">${b.name}</div><div class="text-xs" style="color:var(--muted)">${b.desc}</div></div>
+                <span class="text-xs font-black" style="color:${on ? 'var(--pri-d)' : 'var(--muted)'}">${on ? '目前路線 ✓' : s.branch ? `💴 ${BRANCH_SWITCH}` : '選擇'}</span></button>`; }).join('')
+            : `<div class="text-sm" style="color:var(--muted)">這間店改裝到最終階段（Lv.${TIER_LV[2]}）後，可以選「老舖」或「潮流」路線。</div>`}`;
+}
+function shopUpgradeHTML(s) {
+    const t = tierIndex(s);
+    return `<div class="font-black mt-4 mb-1">🔧 設備升級</div>
         ${UPGRADES.map(u => { const l = upLv(s, u.id), max = l >= 3, locked = !max && l > t;
             return `<div class="flex items-center gap-2 py-1.5"><div class="text-2xl text-center" style="width:2.2rem">${u.e}</div>
                 <div class="flex-1 min-w-0"><div class="text-sm font-black">${u.name} <span style="color:var(--muted)">Lv.${l}/3</span></div><div class="text-xs" style="color:var(--muted)">${u.desc}</div></div>
-                ${max ? '<span class="text-xs" style="color:var(--muted)">已滿級</span>' : locked ? `<span class="text-xs" style="color:var(--muted)">店鋪 Lv.${TIER_LV[l]} 解鎖</span>` : `<button class="btn sm orange" ${S.coins >= upCost(l) ? '' : 'disabled'} onclick="buyUpgrade('${s.id}', '${u.id}')">💴 ${upCost(l)}</button>`}</div>`; }).join('')}
-        <div class="font-black mt-4 mb-1">👤 店員</div>
+                ${max ? '<span class="text-xs" style="color:var(--muted)">已滿級</span>' : locked ? `<span class="text-xs" style="color:var(--muted)">店鋪 Lv.${TIER_LV[l]} 解鎖</span>` : `<button class="btn sm orange" ${S.coins >= upCost(l) ? '' : 'disabled'} onclick="buyUpgrade('${s.id}', '${u.id}')">💴 ${upCost(l)}</button>`}</div>`; }).join('')}`;
+}
+function shopStaffHTML(s) {
+    const st = staffOf(s);
+    return `<div class="font-black mt-4 mb-1">👤 店員</div>
         <button class="card p-2 w-full flex items-center gap-2 text-left" onclick="openStaffPicker('${s.id}')">
             ${st ? `<div>${artHTML('critic_' + st.id, st.critic, 44)}</div><div class="flex-1 min-w-0"><div class="text-sm font-black">${st.criticName}・${SKILLS[STAFF_TYPE[st.id]].name}</div><div class="text-xs" style="color:var(--muted)">${SKILLS[STAFF_TYPE[st.id]].desc}</div></div>`
                 : '<div class="flex-1 text-sm" style="color:var(--muted)">還沒有店員。通過評鑑的評論家可以請來幫忙。</div>'}
-            <span class="text-xs font-black" style="color:var(--pri-d)">更換 ›</span></button>
-        <div class="font-black mt-4 mb-1">📦 上架商品 <span class="text-xs" style="color:var(--muted)">${goods.length}/${slots}・營業額 +${Math.round(goodsBonus(s) * 100)}%</span></div>
+            <span class="text-xs font-black" style="color:var(--pri-d)">更換 ›</span></button>`;
+}
+function shopGoodsHTML(s) {
+    const slots = goodsSlots(s), goods = shopGoods(s);
+    return `<div class="text-left"><div class="font-black mt-3 mb-1">📦 上架商品 <span class="text-xs" style="color:var(--muted)">${goods.length}/${slots}・營業額 +${Math.round(goodsBonus(s) * 100)}%</span></div>
         <div class="flex flex-wrap gap-1.5">${goods.length ? goods.map(k => { const d = S.dex[k], ok = goodFresh(d); return `<span class="pill jp" style="background:${ok ? 'var(--green-t)' : 'var(--red-t)'};color:${ok ? 'var(--green-d)' : 'var(--red-d)'}">${esc(d.word)} ${ok ? '★'.repeat(d.box || 0) : '過期'}</span>`; }).join('') : '<span class="text-sm" style="color:var(--muted)">貨架是空的，把學過的單字擺上來吧。</span>'}</div>
-        <button class="btn white sm w-full mt-2" onclick="openGoodsPicker('${s.id}')">管理上架商品</button>
-        ${norenHTML(s)}
-    </div>`;
+        <p class="text-xs mt-2" style="color:var(--muted)">每顆 ★ 讓營業額 +4%。到期沒盤點的商品會過期；店鋪改裝後貨架會多 2 格。</p>
+        <button class="btn white sm w-full mt-2" onclick="openGoodsPicker('${s.id}')">管理上架商品</button></div>`;
+}
+// 「經營」分頁：只列出已經開放的項目
+function shopManageHTML(s) {
+    const parts = [];
+    if (has('upgrade')) parts.push(shopUpgradeHTML(s));
+    if (has('staff')) parts.push(shopStaffHTML(s), shopLocHTML(s));
+    if (has('branch')) parts.push(shopBranchHTML(s));
+    if (has('noren')) parts.push(norenHTML(s));
+    return `<div class="text-left">${parts.join('') || '<div class="text-sm text-center py-6" style="color:var(--muted)"><div class="text-5xl mb-2">🔒</div>繼續進貨讓店鋪升級，這裡會陸續開放設備升級、店員、店址和經營路線。</div>'}</div>`;
 }
 function buyUpgrade(sid, uid) {
     const s = S.shops.find(x => x.id === sid); if (!s) return;
@@ -1458,7 +1677,7 @@ function checkRank() {
 }
 // 營業額：不在線上時店鋪照常營業，最多累積 8 小時；新鮮度和人氣越高賺越多
 const INCOME_CAP_H = 8;
-function incomeRate() { return S.shops.reduce((a, s) => a + shopIncome(s), 0) * (1 + townRank() * .1); }
+function incomeRate() { return S.shops.reduce((a, s) => a + shopIncome(s), 0); }
 function pendingIncome() { return S.lastCollect ? Math.floor(Math.min(INCOME_CAP_H, (Date.now() - S.lastCollect) / 3.6e6) * incomeRate()) : 0; }
 function collectIncome() {
     const n = pendingIncome();
@@ -1650,7 +1869,8 @@ Rules:
 - "distractors": 3 plausible but WRONG Traditional Chinese meanings, all different from "mean".
 - "rarity": 1 (common), 2 (useful), or 3 (advanced for this level).
 - "notes": optional short Traditional Chinese tip about politeness, nuance or pronunciation.
-- "chunks": the "example" sentence split into 3-6 natural chunks in order (a word with its particle stays together). Joined together they must equal "example" exactly, including the final punctuation.${showRomaji() ? '\n- "exampleRomaji": Hepburn romaji of the whole "example" sentence, with spaces between words.\n- "chunkRomaji": array with the Hepburn romaji of each chunk, same length and same order as "chunks".' : ''}
+- "chunks": the "example" sentence split into 3-6 natural chunks in order (a word with its particle stays together). Joined together they must equal "example" exactly, including the final punctuation.
+- "exampleRuby": the "example" with the hiragana reading in square brackets right after each run of kanji, e.g. 領収書[りょうしゅうしょ]をお願[ねが]いします。 Removing the brackets must give "example" exactly.${showRomaji() ? '\n- "exampleRomaji": Hepburn romaji of the whole "example" sentence, with spaces between words.\n- "chunkRomaji": array with the Hepburn romaji of each chunk, same length and same order as "chunks".' : ''}
 
 JSON shape:
 {"words":[{"word":"領収書","kana":"りょうしゅうしょ","romaji":"ryoushuusho","pos":"名詞","mean":"收據","example":"領収書をお願いします。","trans":"請給我收據。","distractors":["發票號碼","零錢","購物袋"],"rarity":2,"notes":"比レシート正式，報帳時用。","chunks":["領収書を","お願い","します。"]}]}`;
@@ -1676,7 +1896,8 @@ function chatSystem(sc, opening) {
     return `You are a friendly Japanese conversation partner for a Traditional Chinese (Taiwan) speaker.
 Role-play scenario: "${sc.value}" (${sc.label}). Stay in character as the other person (staff, friend, colleague…).
 You have already opened the conversation with: 「${opening}」
-Learner level: JLPT ${S.level} — ${lv().desc}. Keep replies to 1-2 short sentences at this level.${styleLine()}${showRomaji() ? '\nIn every JSON reply also include "romaji": Hepburn romaji of "reply", with spaces between words.' : ''}
+Learner level: JLPT ${S.level} — ${lv().desc}. Keep replies to 1-2 short sentences at this level.${styleLine()}
+In every JSON reply also include "ruby": the "reply" with the hiragana reading in square brackets right after each run of kanji (e.g. 領収書[りょうしゅうしょ]をお願[ねが]いします。).${showRomaji() ? '\nIn every JSON reply also include "romaji": Hepburn romaji of "reply", with spaces between words.' : ''}
 All Chinese must be natural Traditional Chinese (繁體中文, Taiwan).
 
 User turns are labelled [JAPANESE] or [CHINESE].
@@ -1712,6 +1933,7 @@ function cleanWords(words) {
         else delete w.chunks;
         if (w.chunks && Array.isArray(w.chunkRomaji) && w.chunkRomaji.length === w.chunks.length && w.chunkRomaji.every(c => typeof c === 'string' && c.trim())) w.chunkRomaji = w.chunkRomaji.map(c => c.trim());
         else delete w.chunkRomaji;
+        if (!validRuby(w.exampleRuby, w.example)) delete w.exampleRuby;
         return true;
     }).slice(0, WORDS_PER_STAGE);
 }
@@ -1752,7 +1974,7 @@ function showModal(html, opts = {}) {
     $('modal-root').innerHTML = `<div class="modal-bg" onclick="if (event.target === this && !G.modalSticky) closeModal()"><div class="modal card p-5">${html}</div></div>`;
 }
 function closeModal() {
-    $('modal-root').innerHTML = ''; G.modalOpen = false; G.modalSticky = false;
+    $('modal-root').innerHTML = ''; G.modalOpen = false; G.modalSticky = false; G.shopInfoTab = 'main';
     flushModals();
 }
 function flushModals() { if (!G.modalOpen && !G.play && !G.tour && G.modalQueue.length) G.modalQueue.shift()(); }
@@ -1794,7 +2016,7 @@ function renderHomeStats() {
     const b = s.bond >= 100 ? 20 : s.bond % 20;
     el.innerHTML = `
         <div class="text-center">
-            <button onclick="openShopInfo('${s.id}')" class="border-0 bg-transparent text-xl font-black">${esc(s.name)} <span class="text-sm" style="color:var(--muted)">ⓘ</span></button>
+            <button onclick="openShopInfo('${s.id}', 'main')" class="border-0 bg-transparent text-xl font-black">${esc(s.name)} <span class="text-sm" style="color:var(--muted)">ⓘ</span></button>
             <div class="text-sm" style="color:var(--muted)">Lv.${li.lv} ${tierName(s)}${nt ? ` · Lv.${nt} 改裝` : ' · 最終階段'}</div>
         </div>
         <div class="grid grid-cols-2 gap-x-3 gap-y-2.5 mt-3">
@@ -1803,7 +2025,7 @@ function renderHomeStats() {
             ${bar('🍙', '新鮮度', f, 100, f < 25 ? 'var(--red)' : 'var(--orange)')}
             ${bar('😊', '人氣', p, 100, p < 30 ? 'var(--red)' : 'var(--blue)')}
         </div>
-        <button class="w-full text-xs text-center mt-2 border-0 bg-transparent" style="color:var(--muted)" onclick="openShopInfo('${s.id}')">👤 ${staffOf(s) ? staffOf(s).criticName : '沒有店員'}・📦 上架 ${shopGoods(s).length}/${goodsSlots(s)}・💰 每小時約 ${Math.round(shopIncome(s) * (1 + townRank() * .1))} ›</button>
+        ${has('goods') ? `<button class="w-full text-xs text-center mt-2 border-0 bg-transparent" style="color:var(--muted)" onclick="openShopInfo('${s.id}', 'manage')">${has('staff') ? `👤 ${staffOf(s) ? staffOf(s).criticName : '沒有店員'}・` : ''}📦 上架 ${shopGoods(s).length}/${goodsSlots(s)}・💰 每小時約 ${Math.round(shopIncome(s))} ›</button>` : ''}
         ${mult !== 1 ? `<div class="text-xs text-center mt-2 font-black" style="color:${mult > 1 ? 'var(--green-d)' : 'var(--red-d)'}">${mult > 1 ? `✨ 人氣很旺，評價 ×${mult.toFixed(1)}` : '😣 商品不新鮮，評價減半，先補貨吧'}</div>` : ''}`;
 }
 
@@ -1818,14 +2040,20 @@ function renderHome() {
     const rk = townRank(), sc = townScore(), nextSc = RANKS[rk + 1]?.[0], baseSc = RANKS[rk][0], inc = pendingIncome();
     const cleanLeft = Math.max(0, CLEAN_COOLDOWN - (Date.now() - (S.lastClean || 0)));
 
+    const staff = staffOf(s), locSt = STREETS.find(x => x.id === s.loc && prog(x.id).boss);
+    const gear = UPGRADES.filter(u => upLv(s, u.id) > 0).map(u => `${u.e}${upLv(s, u.id)}`);
+    const tags = [locSt ? `📍 ${locSt.name}` : '', ...gear, s.branch && tierIndex(s) === 2 ? `${BRANCHES[s.branch].e} ${BRANCHES[s.branch].name.slice(0, 2)}` : '', noren(s) ? `🎏 ${'★'.repeat(noren(s))}` : ''].filter(Boolean);
+    const weekOn = has('weekly') && G.taskTab === 'week';
+
     $('tab-home').innerHTML = `
     <div class="card p-5 mt-1 anim-in scene ${bg.dark ? 'dark' : ''}" style="--sky-a:${bg.a};--sky-b:${bg.b};--ground:${bg.g};--ground-d:${bg.gd}">
         ${bg.deco.map((d, i) => `<span class="deco" style="left:${decoPos[i][0]}%;top:${decoPos[i][1]}%">${d}</span>`).join('')}
         <div class="flex justify-center mb-3 relative"><div id="shop-bubble" class="bubble text-center max-w-[260px] jp">${esc(shopSay(s))}</div></div>
-        <div id="shop-stage" class="py-2 relative select-none text-center">${shopHTML(s, 150)}</div>
-        <p class="text-[11px] text-center relative" style="color:${bg.dark ? '#fff' : 'var(--muted)'}">點一下店面，聽聽店裡的招呼聲</p>
-        <div class="relative rounded-2xl text-xs font-black text-center mt-2" style="background:rgba(255,246,214,.95);color:#8a6500;padding:.4rem .6rem">📰 今日話題：${todayTopic().e} ${todayTopic().name}・${todayTopic().desc}</div>
-        <div id="home-stats" class="relative rounded-2xl p-3 mt-2" style="background:rgba(255,255,255,.88)"></div>
+        <div id="shop-stage" class="shop-stage py-2 relative select-none text-center">${shopHTML(s, 150)}
+            ${staff ? `<button class="scene-staff border-0 bg-transparent p-0" onclick="openShopInfo('${s.id}', 'manage')" aria-label="店員：${staff.criticName}">${artHTML('critic_' + staff.id, staff.critic, 68)}</button>` : ''}</div>
+        ${tags.length ? `<div class="flex flex-wrap justify-center gap-1.5 relative mt-1">${tags.map(t => `<span class="scene-tag">${t}</span>`).join('')}</div>` : `<p class="text-[11px] text-center relative" style="color:${bg.dark ? '#fff' : 'var(--muted)'}">點一下店面，聽聽店裡的招呼聲</p>`}
+        ${has('topic') ? `<div class="relative rounded-2xl text-xs font-black text-center mt-2" style="background:var(--tint-gold);color:var(--gold-ink);padding:.4rem .6rem">📰 今日話題：${todayTopic().e} ${todayTopic().name}・${todayTopic().desc}</div>` : ''}
+        <div id="home-stats" class="relative rounded-2xl p-3 mt-2" style="background:var(--glass)"></div>
         <div id="home-acts" class="grid grid-cols-4 gap-2 mt-3 relative">
             <button class="act" onclick="openRestock()"><span class="i">🍙</span>補貨</button>
             <button class="act" onclick="cleanShop()"><span class="i">🧹</span>${cleanLeft ? Math.ceil(cleanLeft / 60000) + ' 分' : '打掃'}</button>
@@ -1835,26 +2063,37 @@ function renderHome() {
         <button id="home-stock" class="btn w-full mt-4 text-lg relative" style="--c:${st.c};--cd:${st.cd}" onclick="goStock()">📦 去進貨（學新單字）</button>
     </div>
 
-    ${installBannerHTML()}
-    <div id="home-open" class="card p-4 mt-4">
+    ${due || wrong ? `<div class="card p-4 mt-4 flex items-center gap-3" style="background:var(--purple-t);border-color:var(--purple-line)">
+        <div class="text-4xl">📚</div>
+        <div class="flex-1 min-w-0">
+            <div class="font-black">${due ? `今天有 ${due} 件商品該盤點了` : '錯題本還有單字沒練熟'}</div>
+            <div class="text-xs mt-0.5" style="color:var(--muted)">盤點就是複習，答對還能補新鮮度${wrong ? `・❌ 錯題 ${wrong} 個` : ''}</div>
+        </div>
+        <div class="flex flex-col gap-1.5">
+            ${due ? `<button class="btn sm purple" onclick="startReview('due')">開始盤點</button>` : ''}
+            ${wrong ? `<button class="btn sm white" onclick="startReview('wrong')">練錯題</button>` : ''}
+        </div>
+    </div>` : ''}
+
+    ${has('open') ? `<div id="home-open" class="card p-4 mt-4">
         <div class="flex items-center justify-between mb-3"><h3 class="font-black text-lg">🛎️ 今日營業</h3><span class="text-xs" style="color:var(--muted)">不需要網路</span></div>
         <div class="grid grid-cols-2 gap-2">
-            <button class="card p-3 text-left" style="background:var(--orange-t);border-color:#f6d9a8" onclick="startOrder()"><div class="text-3xl">🛎️</div><div class="font-black mt-1">接單</div><div class="text-xs" style="color:var(--muted)">聽客人點什麼，從貨架挑出來。賺日圓、人氣和常客</div></button>
-            <button class="card p-3 text-left" style="background:var(--indigo-t);border-color:#c5d9ec" onclick="startMatch()"><div class="text-3xl">🃏</div><div class="font-black mt-1">陳列配對</div><div class="text-xs" style="color:var(--muted)">翻牌把商品和意思配成對。賺日圓、補新鮮度</div></button>
+            <button class="card p-3 text-left" style="background:var(--orange-t);border-color:var(--orange-line)" onclick="startOrder()"><div class="text-3xl">🛎️</div><div class="font-black mt-1">接單</div><div class="text-xs" style="color:var(--muted)">聽客人點什麼，從貨架挑出來</div></button>
+            <button class="card p-3 text-left" style="background:var(--indigo-t);border-color:var(--indigo-line)" onclick="startMatch()"><div class="text-3xl">🃏</div><div class="font-black mt-1">陳列配對</div><div class="text-xs" style="color:var(--muted)">翻牌把商品和意思配成對</div></button>
         </div>
-    </div>
+    </div>` : ''}
 
     <div id="home-town" class="card p-4 mt-4">
         <div class="flex items-center justify-between mb-3"><h3 class="font-black text-lg">🏘️ 我的商店街 <span class="text-sm" style="color:var(--muted)">${S.shops.length} 間</span></h3>
             <button class="btn sm orange" onclick="G.shopTab='lot'; openShop()">🪧 租店面</button></div>
-        <div class="rounded-2xl p-3 mb-3" style="background:#fbf6ee">
+        <div class="rounded-2xl p-3 mb-3" style="background:var(--tint-cream)">
             <div class="flex items-center justify-between"><span class="font-black">🏅 ${RANKS[rk][1]}</span><span class="text-xs" style="color:var(--muted)">${nextSc ? `發展度 ${sc}/${nextSc}` : '最高等級'}</span></div>
             <div class="bar mt-1" style="height:8px"><i style="width:${nextSc ? Math.min(100, (sc - baseSc) / (nextSc - baseSc) * 100) : 100}%;background:var(--gold)"></i></div>
-            <div class="flex items-center gap-2 mt-3"><div class="flex-1 min-w-0"><div class="font-black">💰 營業額 💴 ${inc}</div><div class="text-xs" style="color:var(--muted)">每小時約 💴 ${Math.round(incomeRate())}，最多累積 ${INCOME_CAP_H} 小時${rk ? `・等級加成 +${rk * 10}%` : ''}</div></div>
+            <div class="flex items-center gap-2 mt-3"><div class="flex-1 min-w-0"><div class="font-black">💰 營業額 💴 ${inc}</div><div class="text-xs" style="color:var(--muted)">每小時約 💴 ${Math.round(incomeRate())}，最多累積 ${INCOME_CAP_H} 小時</div></div>
                 <button class="btn sm orange" ${inc ? '' : 'disabled'} onclick="collectIncome()">收款</button></div>
         </div>
         <div class="flex gap-2 overflow-x-auto noscroll -mx-1 px-1 pb-1">
-            ${S.shops.map(x => `<button class="mini ${x.id === s.id ? 'on' : ''}" onclick="openShopInfo('${x.id}')">
+            ${S.shops.map(x => `<button class="mini ${x.id === s.id ? 'on' : ''}" onclick="openShopInfo('${x.id}', 'main')">
                 <div>${shopArt(x, 44)}</div>
                 <div class="text-xs font-black truncate">${esc(x.name)}</div><div class="text-[10px]" style="color:var(--muted)">Lv.${levelInfo(x).lv}${x.id === s.id ? ' · 主力' : ''}</div></button>`).join('')}
             ${S.lots.map(l => { const ready = l.progress >= l.need; return `<button class="mini" style="${ready ? 'border-color:var(--orange);background:var(--orange-t)' : ''}" onclick="openLot('${l.id}')">
@@ -1862,20 +2101,8 @@ function renderHome() {
                 <div class="text-[10px] font-black" style="color:${ready ? 'var(--orange-d)' : 'var(--muted)'}">${ready ? '可以開張！' : `整修 ${l.progress}/${l.need}`}</div>
                 <div class="bar mt-1" style="height:5px"><i style="width:${l.progress / l.need * 100}%;background:var(--orange)"></i></div></button>`; }).join('')}
         </div>
-        <p class="text-xs mt-2" style="color:var(--muted)">空店面會在你答對題目時慢慢整修（每間 ${LOT_NEED} 題）。讓評論家滿意會送一間空店面！</p>
+        ${S.lots.length ? `<p class="text-xs mt-2" style="color:var(--muted)">空店面會在你答對題目時慢慢整修（每間 ${LOT_NEED} 題）。</p>` : ''}
     </div>
-
-    ${due || wrong ? `<div class="card p-4 mt-4 flex items-center gap-3" style="background:var(--purple-t);border-color:#d6ccfa">
-        <div class="text-4xl">📚</div>
-        <div class="flex-1 min-w-0">
-            <div class="font-black">${due ? `今天有 ${due} 件商品該盤點了` : '錯題本還有單字沒練熟'}</div>
-            <div class="text-xs mt-0.5" style="color:var(--muted)">依遺忘曲線在 1・3・7・14・30 天後複習，答對還能補新鮮度${wrong ? `・❌ 錯題 ${wrong} 個` : ''}</div>
-        </div>
-        <div class="flex flex-col gap-1.5">
-            ${due ? `<button class="btn sm purple" onclick="startReview('due')">開始盤點</button>` : ''}
-            ${wrong ? `<button class="btn sm white" onclick="startReview('wrong')">練錯題</button>` : ''}
-        </div>
-    </div>` : ''}
 
     <div class="grid grid-cols-4 gap-2 mt-4">
         <button class="card p-2.5 text-center" onclick="switchTab('dex')"><div class="text-2xl">📒</div><div class="text-sm font-black">${count}</div><div class="text-[11px]" style="color:var(--muted)">商品帳</div></button>
@@ -1884,7 +2111,8 @@ function renderHome() {
         <button class="card p-2.5 text-center" onclick="openShop()"><div class="text-2xl">🛍️</div><div class="text-sm font-black">市場</div><div class="text-[11px]" style="color:var(--muted)">💴 ${S.coins}</div></button>
     </div>
 
-    <div class="card p-4 mt-4">
+    ${has('weekly') ? `<div class="flex gap-2 mt-4"><button class="chip ${weekOn ? '' : 'active'}" onclick="G.taskTab='day'; renderHome()">📅 每日任務</button><button class="chip ${weekOn ? 'active' : ''}" onclick="G.taskTab='week'; renderHome()">🗓️ 本週目標</button></div>` : ''}
+    ${weekOn ? weeklyHTML() : `<div class="card p-4 ${has('weekly') ? 'mt-2' : 'mt-4'}">
         <div class="flex items-center justify-between mb-3"><h3 class="font-black text-lg">📅 每日任務</h3><span class="text-xs" style="color:var(--muted)">每天 0 點重置</span></div>
         <div class="space-y-3">${QUESTS.map(q => {
             const v = Math.min(S.daily[q.id] || 0, q.target);
@@ -1899,8 +2127,8 @@ function renderHome() {
                     : `<button class="btn sm ${done ? 'orange' : ''}" ${done ? '' : 'disabled'} onclick="claimQuest('${q.id}')">💴 ${q.reward}</button>`}
             </div>`; }).join('')}
         </div>
-    </div>
-    ${weeklyHTML()}`;
+    </div>`}
+    ${installBannerHTML()}`;
     renderHomeStats();
 }
 
@@ -1958,29 +2186,35 @@ function renderMap() {
     if (!G.mapStreet) G.mapStreet = STREETS[currentStreetIndex()].id;
     const ri = STREETS.findIndex(r => r.id === G.mapStreet);
     const r = STREETS[ri], p = prog(r.id);
-    const offsets = [0, 70, 95, 55, -20, 0];
     let cur = p.stars.findIndex(s => s === 0);
     if (cur === -1) cur = p.boss ? -1 : STAGES_PER_STREET;
     const totalStars = p.stars.reduce((a, b) => a + b, 0);
-
-    const nodes = Array.from({ length: STAGES_PER_STREET }, (_, i) => {
+    // 街景：一條路，兩側是一丁目到五丁目的批發店，路的盡頭是評論家的評鑑席
+    const CHOME = ['一', '二', '三', '四', '五'];
+    const stalls = Array.from({ length: STAGES_PER_STREET }, (_, i) => {
         const open = stageUnlocked(r, i), stars = p.stars[i], isCur = i === cur;
-        return `<div class="flex justify-center" style="transform:translateX(${offsets[i] - 35}px);margin-bottom:46px">
-            <button class="node ${open ? '' : 'locked'} ${isCur ? 'current' : ''}" style="${open ? `--nc:${r.c};--ncd:${r.cd}` : ''}"
-                onclick="${open ? `startStage('${r.id}', ${i})` : `toast('先完成上一關才能解鎖 🔒')`}" aria-label="第 ${i + 1} 關">
-                ${isCur ? '<span class="start-tag">進貨！</span>' : ''}
-                ${open ? (stars ? '✓' : '📦') : '🔒'}
-                ${stars ? `<span class="node-stars">${'⭐'.repeat(stars)}${'<span style="filter:grayscale(1);opacity:.3">⭐</span>'.repeat(3 - stars)}</span>` : ''}
+        return `<div class="stall-row ${i % 2 ? 'right' : 'left'}">
+            <button class="stall ${open ? '' : 'locked'} ${isCur ? 'current' : ''} ${stars ? 'done' : ''}"
+                onclick="${open ? `startStage('${r.id}', ${i})` : `toast('先完成前一丁目的進貨，這間店才會開門 🔒')`}" aria-label="${CHOME[i]}丁目${open ? '' : '（未開放）'}">
+                ${isCur ? '<span class="stall-tag">進貨！</span><span class="stall-lantern">🏮</span>' : ''}
+                <span class="stall-roof"></span>
+                <span class="stall-box">
+                    <span class="stall-noren"><i></i><i></i><i></i></span>
+                    <span class="stall-icon">${open ? (stars ? '✓' : r.emoji) : '🔒'}</span>
+                    <span class="stall-sign jp">${CHOME[i]}丁目</span>
+                    <span class="stall-stars">${open ? [0, 1, 2].map(k => `<span style="${k < stars ? '' : 'filter:grayscale(1);opacity:.25'}">⭐</span>`).join('') : '準備中'}</span>
+                </span>
             </button>
         </div>`;
     }).join('');
     const bossOpen = criticUnlocked(r);
-    const bossNode = `<div class="flex justify-center" style="transform:translateX(-35px)">
-        <button class="node boss ${bossOpen ? '' : 'locked'} ${cur === STAGES_PER_STREET ? 'current' : ''}" style="${bossOpen ? `--nc:${p.boss ? r.c : '#5b4a40'};--ncd:${p.boss ? r.cd : '#33261f'}` : ''}"
-            onclick="${bossOpen ? `criticMenu('${r.id}')` : `toast('完成前 5 關，評論家才會來訪 👀')`}" aria-label="評論家來訪">
-            ${cur === STAGES_PER_STREET ? '<span class="start-tag" style="color:#ef4444">評鑑！</span>' : ''}
-            ${bossOpen ? artHTML('critic_' + r.id, r.critic, 62) : '🔒'}
-            ${p.boss ? `<span class="node-stars">${p.star ? '🌟 星級店街' : '👑 已通過'}</span>` : ''}
+    const seat = `<div class="stall-row center">
+        <button class="critic-seat ${bossOpen ? '' : 'locked'} ${cur === STAGES_PER_STREET ? 'current' : ''}"
+            onclick="${bossOpen ? `criticMenu('${r.id}')` : `toast('五間店都進過貨，評論家才會來訪 👀')`}" aria-label="評論家的評鑑席">
+            ${cur === STAGES_PER_STREET ? '<span class="stall-tag" style="color:var(--red)">評鑑！</span>' : ''}
+            <span class="seat-art">${artHTML('critic_' + r.id, r.critic, 76)}</span>
+            <span class="seat-text"><span class="seat-title">${bossOpen ? r.criticName : '？？？'}</span>
+                <span class="seat-sub">${p.star ? '🌟 星級店街' : p.boss ? '👑 已通過・可挑戰星級' : bossOpen ? '評鑑席・每題限時' : '五間店都進貨後來訪'}</span></span>
         </button>
     </div>`;
     const gram = G.gramAll ? GRAMMAR_TOPICS : GRAMMAR_TOPICS.slice(0, 8);
@@ -1989,21 +2223,21 @@ function renderMap() {
     <div class="flex gap-2 overflow-x-auto noscroll -mx-4 px-4 pb-3 pt-1">
         ${STREETS.map((x, i) => `<button class="chip ${x.id === r.id ? 'active' : ''} ${streetUnlocked(i) ? '' : 'locked'}" onclick="selectStreet(${i})">${streetUnlocked(i) ? x.emoji : '🔒'} ${x.name}</button>`).join('')}
     </div>
-    <div class="card p-4 anim-in" style="background:${r.t};border-color:${r.c}55">
+    <div class="card p-4 anim-in" style="background:color-mix(in srgb, ${r.c} 13%, var(--card));border-color:${r.c}55">
         <div class="flex items-center gap-3">
             <div class="text-4xl">${r.emoji}</div>
             <div class="flex-1"><div class="text-xs font-black" style="color:${r.cd}">第 ${ri + 1} 街</div><div class="text-xl font-black">${r.name}</div><div class="text-xs" style="color:var(--muted)">${LEVELS[S.level].label}${S.style !== 'general' ? '・' + styleOf().label : ''} · 評論家：${r.criticName}</div></div>
             <div class="text-right"><div class="font-black">⭐ ${totalStars}/${STAGES_PER_STREET * 3}</div><div class="text-xs" style="color:var(--muted)">📒 ${streetWords(r.id).length} 個</div></div>
         </div>
     </div>
-    <div class="relative pt-12 pb-6 mt-3 overflow-hidden trail" style="--rt:${r.t}">${nodes}${bossNode}</div>
+    <div id="map-street" class="street mt-3" style="--c:${r.c};--cd:${r.cd};--t:${r.t}"><div class="street-road"></div>${stalls}${seat}</div>
     ${p.boss && ri + 1 < STREETS.length ? `<button class="btn w-full mb-3" style="--c:${STREETS[ri + 1].c};--cd:${STREETS[ri + 1].cd}" onclick="selectStreet(${ri + 1})">前往下一條街：${STREETS[ri + 1].emoji} ${STREETS[ri + 1].name} →</button>` : ''}
     <div id="map-dojo" class="card p-4 mt-2">
         <div class="flex items-center gap-3 mb-3"><div class="text-3xl">🏯</div><div><div class="font-black text-lg">文法道場</div><div class="text-xs" style="color:var(--muted)">每次 5 題，答對拿日圓</div></div></div>
         <div class="grid grid-cols-2 gap-2">${gram.map((g, i) => `<button class="btn white sm jp" style="justify-content:flex-start;text-align:left" onclick="startGrammar(${i})">${esc(g.label)}</button>`).join('')}</div>
         <button class="btn white sm w-full mt-2" onclick="G.gramAll=!G.gramAll; renderMap()">${G.gramAll ? '收合' : `顯示全部 ${GRAMMAR_TOPICS.length} 個主題`}</button>
     </div>
-    <button class="card p-4 mt-3 w-full text-left flex items-center gap-3" style="background:var(--indigo-t);border-color:#c5d9ec" onclick="openKana()">
+    <button class="card p-4 mt-3 w-full text-left flex items-center gap-3" style="background:var(--indigo-t);border-color:var(--indigo-line)" onclick="openKana()">
         <div class="text-4xl">🈁</div>
         <div class="flex-1"><div class="font-black text-lg">五十音道場</div><div class="text-xs" style="color:var(--muted)">平假名・片假名快問快答，不需要網路</div></div>
         <span class="btn sm indigo">練習</span>
@@ -2020,7 +2254,7 @@ function selectStreet(i) {
 // ============================================================
 // 答題引擎
 // ============================================================
-function openPlay() { backfillRomaji(); $('play').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
+function openPlay() { backfillRomaji(); backfillRuby(); $('play').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
 function closePlay() {
     const p = G.play;
     if (p?.timer) clearInterval(p.timer);
@@ -2042,7 +2276,7 @@ function renderHead() {
     const p = G.play;
     const pct = p.queue.length ? p.pos / p.queue.length * 100 : 0;
     const right = p.mode === 'critic' ? `<span class="font-black whitespace-nowrap">${'❤️'.repeat(Math.max(0, p.hearts))}${'🤍'.repeat(Math.max(0, p.maxHearts - Math.max(0, p.hearts)))}</span>`
-        : p.mode === 'rush' ? `<span class="pill" style="background:#fff6d6;color:#a67c00">📣 ${p.first}</span>`
+        : p.mode === 'rush' ? `<span class="pill" style="background:var(--tint-gold);color:var(--gold-ink)">📣 ${p.first}</span>`
         : p.combo >= 2 ? `<span class="pill" style="background:var(--orange-t);color:var(--orange-d)">🔥 ${p.combo}</span>` : '';
     $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="quitPlay()" aria-label="離開">✕</button>
         <div class="bar flex-1 ${p.mode === 'rush' ? 'timer' : ''}"><i id="play-bar" style="width:${p.mode === 'rush' ? 100 : pct}%"></i></div>${right}`;
@@ -2070,6 +2304,7 @@ function typesFor(w, pool, choiceOnly = false) {
         const len = Array.from(w.kana).length;
         if (len >= 2 && len <= 8) t.push('build');
         t.push('type');
+        if (canSpeak()) t.push('speak');
         if (Array.isArray(w.chunks) && w.chunks.length >= 3) t.push('sentence');
     }
     return t;
@@ -2090,6 +2325,7 @@ function makeChallenge(w, type, pool) {
         case 'exlisten': return { ...base, kind: 'choice', title: '聽例句，選出正確的意思', big: '🔊', audio: w.example, audioOnly: true, answerText: `${w.example}＝${w.trans}`, options: opts(w.trans, othersOf(w, pool, 'trans'), false) };
         case 'sentence': { const order = shuffle(w.chunks.map((_, i) => i)); const rm = showRomaji() && Array.isArray(w.chunkRomaji) && w.chunkRomaji.length === w.chunks.length;
             return { ...base, kind: 'build', small: true, title: '把這句話排出來', big: w.trans, answerText: `${w.example}＝${w.trans}`, target: [...w.chunks], order, tiles: order.map(i => w.chunks[i]), tileRm: rm ? order.map(i => w.chunkRomaji[i]) : null, picked: [] }; }
+        case 'speak': return { ...base, kind: 'speak', title: '聽完跟著唸出來', big: w.word, bigHTML: wordRuby(w.word, w.kana), bigJp: true, sub: [showRomaji() ? w.romaji : '', w.mean].filter(Boolean).join('・'), audio: w.word, tries: 0 };
         case 'build': {
             const target = Array.from(w.kana);
             const kata = /[ァ-ヺ]/.test(w.kana);
@@ -2098,7 +2334,7 @@ function makeChallenge(w, type, pool) {
             return { ...base, kind: 'build', title: '把假名排成這件商品的讀音', big: w.mean, sub: w.word !== w.kana ? w.word : '', target, ...kanaTiles(shuffle([...target, ...decoys])), picked: [] };
         }
         case 'type': return { ...base, kind: 'type', title: '用假名或羅馬字打出這件商品', big: w.mean, sub: w.word !== w.kana ? `提示：${w.word}` : '', accept: [w.word, w.kana], romaji: w.romaji };
-        default: return { ...base, type: 'mean', kind: 'choice', title: '這件商品是什麼意思？', big: w.word, bigJp: true, sub: [w.word !== w.kana ? w.kana : '', showRomaji() ? w.romaji : ''].filter(Boolean).join('・'), audio: w.word, options: meanOpts() };
+        default: return { ...base, type: 'mean', kind: 'choice', title: '這件商品是什麼意思？', big: w.word, bigHTML: wordRuby(w.word, w.kana), bigJp: true, sub: showRomaji() ? w.romaji : '', audio: w.word, options: meanOpts() };
     }
 }
 function rebuild(ch) { return ch.w && !ch.fixed ? { ...makeChallenge(ch.w, ch.type, G.play.pool || wordPool([])), say: ch.say, retry: true } : { ...ch, options: ch.options ? shuffle(ch.options) : ch.options, retry: true }; }
@@ -2109,12 +2345,15 @@ function renderChallenge() {
     p.locked = false; hideSheet(); renderHead();
     const big = ch.audioOnly
         ? `<button class="btn blue text-3xl" style="width:96px;height:96px;border-radius:28px" onclick="replayAudio()" aria-label="再聽一次">🔊</button><div class="mt-3"><button class="btn white sm" onclick="replayAudio(true)">🐢 慢速</button></div>`
-        : `<div class="${ch.bigJp ? 'jp text-4xl' : 'text-3xl'} font-black" style="word-break:break-word">${esc(ch.big)}</div>${ch.sub ? `<div class="jp mt-1" style="color:var(--muted)">${esc(ch.sub)}</div>` : ''}${ch.zh ? `<div class="text-sm mt-1" style="color:var(--muted)">${esc(ch.zh)}</div>` : ''}${ch.audio ? `<button class="btn white sm mt-3" onclick="replayAudio()">🔊 聽發音</button>` : ''}`;
+        : `<div class="${ch.bigJp ? 'jp text-4xl' : 'text-3xl'} font-black" style="word-break:break-word${ch.bigHTML ? ';line-height:1.75' : ''}">${ch.bigHTML || esc(ch.big)}</div>${ch.sub ? `<div class="jp mt-1" style="color:var(--muted)">${esc(ch.sub)}</div>` : ''}${ch.zh ? `<div class="text-sm mt-1" style="color:var(--muted)">${esc(ch.zh)}</div>` : ''}${ch.audio ? `<button class="btn white sm mt-3" onclick="replayAudio()">🔊 聽發音</button>` : ''}`;
     let inner = '';
     if (ch.kind === 'choice' || ch.kind === 'grammar') {
         inner = `<div class="space-y-2.5">${ch.options.map((o, i) => `<button class="opt ${o.jp ? 'jp' : ''}" data-i="${i}" ${o.cut ? 'disabled style="opacity:.35"' : ''} onclick="answerOption(${i})"><span class="k">${i + 1}</span><span>${esc(o.label)}${o.sub ? `<small class="block text-xs" style="color:var(--muted);font-weight:700">${esc(o.sub)}</small>` : ''}</span></button>`).join('')}</div>`;
     } else if (ch.kind === 'build') {
         inner = `<div id="slots" class="flex flex-wrap justify-center mb-6 jp" style="min-height:3.4rem"></div><div id="tiles" class="flex flex-wrap justify-center gap-2 jp"></div>`;
+    } else if (ch.kind === 'speak') {
+        inner = `<div class="text-center"><button id="speak-btn" class="btn text-3xl" style="width:108px;height:108px;border-radius:50%" onclick="startSpeak()" aria-label="開始說">🎤</button>
+            <div id="speak-status" class="text-sm mt-3" style="color:var(--muted)">按麥克風後唸出來。第一次使用時，瀏覽器會問你要不要允許麥克風。</div></div>`;
     } else if (ch.kind === 'type') {
         inner = `<input id="type-in" class="field jp text-center text-xl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例：${esc(ch.romaji ? 'すし 或 sushi' : 'かな')}" onkeydown="if (event.key === 'Enter') { event.preventDefault(); submitType(); }">`;
     }
@@ -2123,7 +2362,7 @@ function renderChallenge() {
         <div class="text-sm font-black mb-3" style="color:var(--muted)">${ch.retry ? '🔁 再試一次・' : ''}${esc(ch.title)}</div>
         <div class="card p-5 text-center mb-4">${big}</div>${inner}</div>`;
     $('play-foot').innerHTML = ch.kind === 'build' ? `<button id="confirm-btn" class="btn w-full text-lg" disabled onclick="submitBuild()">確認</button>`
-        : ch.kind === 'type' ? `<button class="btn w-full text-lg" onclick="submitType()">確認</button>` : hintBtnHTML();
+        : ch.kind === 'type' ? `<button class="btn w-full text-lg" onclick="submitType()">確認</button>` : ch.kind === 'speak' ? `<button class="btn white w-full" onclick="skipSpeak()">現在不方便出聲，換一題</button>` : hintBtnHTML();
     if (ch.kind === 'build') renderBuild();
     if (ch.kind === 'type') setTimeout(() => $('type-in')?.focus(), 80);
     if (ch.audio && (ch.audioOnly || p.mode !== 'rush')) setTimeout(() => { if (G.play === p && p.queue[p.pos] === ch) speak(ch.audio); }, 250);
@@ -2154,6 +2393,33 @@ function answerOption(i) {
     document.querySelectorAll('#play-body .opt').forEach((b, j) => { b.disabled = true; if (ch.options[j].ok) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
     resolve(o.ok);
 }
+function startSpeak() {
+    const p = G.play, ch = p && p.queue[p.pos];
+    if (!ch || ch.kind !== 'speak' || p.locked) return;
+    try { speechSynthesis.cancel(); } catch {}
+    listen(text => speakResult(text), on => {
+        const b = $('speak-btn'), st = $('speak-status');
+        if (b) { b.classList.toggle('red', on); b.classList.toggle('rec', on); }
+        if (st && on) st.textContent = '聆聽中…說完會自動停止';
+    });
+}
+function speakResult(text) {
+    const p = G.play, ch = p && p.queue[p.pos];
+    if (!ch || ch.kind !== 'speak' || p.locked) return;
+    if (speakMatch(text, ch.w)) return resolve(true);
+    ch.tries++;
+    const st = $('speak-status');
+    if (st) st.innerHTML = `聽到的是「<b class="jp">${esc(text)}</b>」，再試一次。${ch.tries >= 2 ? '<br><button class="btn white sm mt-2" onclick="resolve(false)">放棄，看答案</button>' : ''}`;
+    playSound('tap');
+}
+// 不方便出聲：這一題換成不用開口的題型，不算錯
+function skipSpeak() {
+    const p = G.play, ch = p && p.queue[p.pos];
+    if (!ch || ch.kind !== 'speak' || p.locked) return;
+    stopListen();
+    p.queue[p.pos] = { ...withSay(makeChallenge(ch.w, p.hard ? 'type' : 'mean', p.pool || wordPool([]))), retry: ch.retry };
+    renderChallenge();
+}
 function startQTimer() {
     const p = G.play; if (p.timer) clearInterval(p.timer);
     const total = (hasPerk('ekiben') ? 20000 : 15000) + (p.hard ? 10000 : 0), t0 = Date.now();
@@ -2172,7 +2438,7 @@ function resolve(ok) {
     if (p.timer && p.mode !== 'rush') { clearInterval(p.timer); p.timer = null; }
     S.totals.answered++; markActive(); ensureDaily();
     if (ok) {
-        S.totals.correct++; S.daily.correct++; wk().correct++; progressLots(1);
+        S.totals.correct++; S.daily.correct++; wk().correct++; histAdd('c', 1); progressLots(1);
         p.combo++; p.maxCombo = Math.max(p.maxCombo, p.combo);
         if (!ch.retry) p.first++;
         if (p.mode === 'kana') S.totals.kana++;
@@ -2202,7 +2468,7 @@ function showSheet(ok, ch) {
                 <div class="font-black text-lg" style="color:${ok ? 'var(--green-d)' : 'var(--red-d)'}">${ok ? pick(['答對了！', 'お見事！', '好眼力！', 'すごい！']) : '正確答案'}</div>
                 <div class="jp font-black mt-0.5" style="word-break:break-word">${esc(ch.answerText || '')}</div>
                 ${isWord && showRomaji() && w.romaji ? `<div class="text-xs" style="color:var(--muted)">${esc(w.romaji)}</div>` : ''}
-                ${isWord && w.example ? `<div class="jp text-sm mt-1.5">${esc(w.example)}</div>${exRomajiHTML(w)}<div class="text-xs" style="color:var(--muted)">${esc(w.trans || '')}</div>` : ''}
+                ${isWord && w.example ? `<div class="jp text-sm mt-1.5" style="line-height:1.9">${exHTML(w)}</div>${exRomajiHTML(w)}<div class="text-xs" style="color:var(--muted)">${esc(w.trans || '')}</div>` : ''}
                 ${ch.reason ? `<div class="text-sm mt-1.5">${esc(ch.reason)}</div>` : ''}
             </div>
             ${ch.say ? `<button class="btn white sm" onclick="speak(G.play.queue[G.play.pos].say)" aria-label="聽發音">🔊</button>` : ''}
@@ -2243,16 +2509,15 @@ function renderIntro() {
     $('play-body').innerHTML = `<div class="anim-in pt-3">
         <div class="card p-6 text-center">
             <div class="text-xs font-black mb-2" style="color:${p.street.cd}">${p.street.emoji} ${p.street.name}・${'⭐'.repeat(w.rarity)}</div>
-            <div class="jp text-5xl font-black" style="word-break:break-word">${esc(w.word)}</div>
-            ${w.word !== w.kana ? `<div class="jp text-xl mt-2">${esc(w.kana)}</div>` : ''}
+            <div class="jp text-5xl font-black" style="word-break:break-word;line-height:1.75">${wordRuby(w.word, w.kana)}</div>
             <div class="text-sm mt-1" style="color:var(--muted)">${esc(w.romaji)}${w.pos ? ` ・ ${esc(w.pos)}` : ''}</div>
             <div class="text-2xl font-black mt-3">${esc(w.mean)}</div>
             <div class="flex justify-center gap-2 mt-4"><button class="btn blue sm" onclick="speak(G.play.words[G.play.intro].word)">🔊 發音</button><button class="btn white sm" onclick="speak(G.play.words[G.play.intro].word, true)">🐢 慢速</button></div>
         </div>
         ${w.example ? `<button class="card p-4 mt-3 w-full text-left" onclick="speak(G.play.words[G.play.intro].example)">
             <div class="text-xs font-black mb-1" style="color:var(--muted)">💬 例句（點一下聽）</div>
-            <div class="jp font-black">${esc(w.example)}</div>${exRomajiHTML(w)}<div class="text-sm mt-1" style="color:var(--muted)">${esc(w.trans || '')}</div></button>` : ''}
-        ${w.notes ? `<div class="card p-3 mt-3 text-sm" style="background:#fffbea;border-color:#f3d77b">💡 ${esc(w.notes)}</div>` : ''}
+            <div class="jp font-black" style="line-height:1.9">${exHTML(w)}</div>${exRomajiHTML(w)}<div class="text-sm mt-1" style="color:var(--muted)">${esc(w.trans || '')}</div></button>` : ''}
+        ${w.notes ? `<div class="card p-3 mt-3 text-sm" style="background:var(--tint-note);border-color:var(--note-line)">💡 ${esc(w.notes)}</div>` : ''}
     </div>`;
     $('play-foot').innerHTML = `<div class="flex gap-2">${p.intro ? `<button class="btn white" onclick="G.play.intro--; renderIntro()">←</button>` : ''}<button class="btn flex-1 text-lg" onclick="nextIntro()">${last ? '開始上架測驗 →' : '下一件 →'}</button></div>`;
     setTimeout(() => { if (G.play === p && p.words[p.intro] === w && !p.queue.length) speak(w.word); }, 250);
@@ -2300,7 +2565,7 @@ function startCritic(id, hard = false) {
     if (words.length < 4) return toast('這條街的商品太少，評論家還不想來。');
     const pool = wordPool([]);
     G.play = makeRun('critic', { street, pool, hard, hearts: 3 + sk('guard'), maxHearts: 3 + sk('guard') });
-    const pickType = w => hard ? pick(typesFor(w, pool).filter(t => ['build', 'type', 'sentence'].includes(t))) : pick(typesFor(w, pool, true));
+    const pickType = w => hard ? pick(typesFor(w, pool).filter(t => ['build', 'type', 'sentence', 'speak'].includes(t))) : pick(typesFor(w, pool, true));
     G.play.queue = shuffle(words).slice(0, 10).map(w => withSay(makeChallenge(w, pickType(w), pool)));
     openPlay();
     $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="closePlay()" aria-label="離開">✕</button>`;
@@ -2429,7 +2694,7 @@ function nextOrder() {
 function renderOrder() {
     const p = G.play, c = p.cur;
     $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="quitPlay()" aria-label="離開">✕</button>
-        <div class="bar flex-1"><i style="width:${(p.round - 1) / p.total * 100}%"></i></div><span class="pill" style="background:#fff6d6;color:#a67c00">🛎️ ${p.served}/${p.total}</span>`;
+        <div class="bar flex-1"><i style="width:${(p.round - 1) / p.total * 100}%"></i></div><span class="pill" style="background:var(--tint-gold);color:var(--gold-ink)">🛎️ ${p.served}/${p.total}</span>`;
     $('play-body').innerHTML = `<div class="anim-in pt-2">
         <div class="bar timer mb-3" style="height:8px"><i id="q-timer" style="width:100%"></i></div>
         <div class="text-sm font-black mb-2" style="color:var(--muted)">第 ${p.round} 位客人・把客人要的 ${c.want.length} 件商品從貨架上挑出來</div>
@@ -2445,7 +2710,7 @@ function pickOrder(i) {
     const c = p.cur, w = c.shelf[i]; if (!w || c.got.includes(i) || c.bad.includes(i)) return;
     S.totals.answered++; markActive(); ensureDaily();
     if (c.want.includes(w)) {
-        c.got.push(i); S.totals.correct++; S.daily.correct++; wk().correct++; progressLots(1);
+        c.got.push(i); S.totals.correct++; S.daily.correct++; wk().correct++; histAdd('c', 1); progressLots(1);
         const d = S.dex[w.word]; if (d) d.correct = (d.correct || 0) + 1;
         playSound('ok');
         if (c.got.length === c.want.length) {
@@ -2486,7 +2751,7 @@ function startMatch() {
 function syncMatch() {
     const p = G.play;
     $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="quitPlay()" aria-label="離開">✕</button>
-        <div class="bar flex-1"><i style="width:${p.doneIdx.length / p.cards.length * 100}%"></i></div><span class="pill" style="background:#fff6d6;color:#a67c00">🃏 ${p.moves} 步</span>`;
+        <div class="bar flex-1"><i style="width:${p.doneIdx.length / p.cards.length * 100}%"></i></div><span class="pill" style="background:var(--tint-gold);color:var(--gold-ink)">🃏 ${p.moves} 步</span>`;
     document.querySelectorAll('#play-body .mcard').forEach((el, i) => {
         const done = p.doneIdx.includes(i);
         el.classList.toggle('flip', done || p.open.includes(i));
@@ -2546,6 +2811,207 @@ JSON shape: {"items":[{"id":0,"romaji":["onamae wa","nan","desu ka."]}]}`);
     G.backfilling = false;
 }
 
+// ---------- 補齊已學單字的例句讀音標記 ----------
+async function backfillRuby() {
+    if (G.rubyFilling || !apiKey || navigator.onLine === false) return;
+    const list = Object.values(S.dex).filter(d => d.example && hasCJK(d.example) && !validRuby(d.exampleRuby, d.example) && !d.rubyTried).slice(0, 30);
+    if (!list.length) return;
+    G.rubyFilling = true;
+    try {
+        const data = await callClaudeJSON(JSON_SYSTEM, `Add furigana to these Japanese sentences: put the hiragana reading in square brackets right after each run of kanji, e.g. 領収書[りょうしゅうしょ]をお願[ねが]いします。 Do not change anything else; removing the brackets must give the original sentence exactly.
+Input: ${JSON.stringify(list.map((d, id) => ({ id, text: d.example })))}
+JSON shape: {"items":[{"id":0,"ruby":"お名前[なまえ]は何[なん]ですか。"}]}`);
+        let n = 0;
+        for (const it of Array.isArray(data?.items) ? data.items : []) {
+            const d = list[it?.id];
+            if (!d || !S.dex[d.word]) continue;
+            if (validRuby(it.ruby, d.example)) { d.exampleRuby = it.ruby; n++; }
+        }
+        // 這一批裡沒成功的做個記號，避免每次開啟都重問同一句
+        list.forEach(d => { if (!validRuby(d.exampleRuby, d.example)) d.rubyTried = true; });
+        save();
+    } catch {}
+    G.rubyFilling = false;
+}
+
+// ---------- 學習紀錄：近 14 天長條圖與 12 週日曆 ----------
+function statsHTML() {
+    const hist = S.hist || {};
+    const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d; };
+    const val = (d, k = 'c') => (hist[dateStr(d)] || {})[k] || 0;
+    const last14 = Array.from({ length: 14 }, (_, i) => day(13 - i));
+    const max = Math.max(10, ...last14.map(d => val(d)));
+    const week = Array.from({ length: 7 }, (_, i) => day(i));
+    const wc = week.reduce((a, d) => a + val(d), 0), wn = week.reduce((a, d) => a + val(d, 'n'), 0);
+    const best = Math.max(0, ...Object.values(hist).map(x => x.c || 0));
+    const days = Object.values(hist).filter(x => (x.c || 0) > 0).length;
+    // 日曆：12 週，每欄一週（週一在上），最右邊是本週
+    const todayIdx = (new Date().getDay() + 6) % 7;
+    const cells = [];
+    for (let w = 11; w >= 0; w--) for (let d = 0; d < 7; d++) {
+        const back = w * 7 + (todayIdx - d);
+        if (back < 0) { cells.push('<i class="heat" style="visibility:hidden"></i>'); continue; }
+        const dt = day(back), v = val(dt), lv = v >= 60 ? 4 : v >= 30 ? 3 : v >= 10 ? 2 : v > 0 ? 1 : 0;
+        cells.push(`<i class="heat h${lv}" title="${dateStr(dt)}：答對 ${v} 題"></i>`);
+    }
+    return `<div class="card p-4 mt-4"><h3 class="font-black text-lg">📈 學習紀錄</h3>
+        <div class="grid grid-cols-4 gap-2 mt-3 text-center">
+            <div><div class="text-lg font-black">${wc}</div><div class="text-[11px]" style="color:var(--muted)">近 7 天答對</div></div>
+            <div><div class="text-lg font-black">${wn}</div><div class="text-[11px]" style="color:var(--muted)">近 7 天新單字</div></div>
+            <div><div class="text-lg font-black">${best}</div><div class="text-[11px]" style="color:var(--muted)">單日最多</div></div>
+            <div><div class="text-lg font-black">${days}</div><div class="text-[11px]" style="color:var(--muted)">有學習的天數</div></div>
+        </div>
+        <div class="text-xs font-black mt-4 mb-1" style="color:var(--muted)">近 14 天每天答對的題數</div>
+        <div class="flex items-end gap-1" style="height:96px">${last14.map((d, i) => { const v = val(d), today = i === 13;
+            return `<div class="flex-1 flex flex-col items-center justify-end h-full" title="${dateStr(d)}：${v} 題"><span class="text-[10px] font-black" style="color:${today ? 'var(--pri-d)' : 'var(--muted)'}">${v || ''}</span>
+                <i style="display:block;width:100%;height:${Math.max(3, v / max * 70)}px;border-radius:5px 5px 2px 2px;background:${v ? (today ? 'var(--pri)' : 'var(--green)') : 'var(--line)'}"></i></div>`; }).join('')}</div>
+        <div class="flex gap-1 mt-1">${last14.map((d, i) => `<span class="flex-1 text-center text-[10px]" style="color:${i === 13 ? 'var(--pri-d)' : 'var(--muted)'};font-weight:${i === 13 ? 900 : 700}">${d.getDate()}</span>`).join('')}</div>
+        <div class="text-xs font-black mt-4 mb-1" style="color:var(--muted)">近 12 週（每欄一週，最右邊是本週）</div>
+        <div class="heatmap">${cells.join('')}</div>
+        <div class="flex items-center justify-end gap-1 mt-1 text-[10px]" style="color:var(--muted)">少 <i class="heat h0"></i><i class="heat h1"></i><i class="heat h2"></i><i class="heat h3"></i><i class="heat h4"></i> 多</div>
+        ${Object.keys(hist).length ? '' : '<p class="text-xs mt-2" style="color:var(--muted)">從今天開始記錄，答題後這裡就會有資料。</p>'}
+    </div>`;
+}
+
+// ---------- 雲端備份：存到你自己的 GitHub 私人 Gist ----------
+const GH_TOKEN = 'gh_sync_token', GH_GIST = 'gh_sync_gist', GH_AT = 'gh_sync_at', GH_FILE = 'linguamachi-save.json';
+const ghToken = () => safeGet(GH_TOKEN) || '';
+async function ghFetch(path, opts = {}) {
+    let res;
+    try { res = await fetch('https://api.github.com' + path, { ...opts, headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + ghToken(), ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } }); }
+    catch { throw new Error('連不上 GitHub，請檢查網路。'); }
+    if (res.status === 401) throw new Error('GitHub Token 無效或已過期，請重新設定。');
+    if (res.status === 403 || res.status === 404) throw new Error(res.status === 404 ? '找不到備份（可能已被刪除）。' : '這個 Token 沒有 Gist 的權限。');
+    if (!res.ok) throw new Error(`GitHub 回應錯誤（${res.status}）。`);
+    return res.json();
+}
+// 這個帳號裡有沒有先前的備份（換裝置時靠它找回來）
+async function ghFindGist() {
+    const saved = safeGet(GH_GIST);
+    if (saved) return saved;
+    const list = await ghFetch('/gists?per_page=100');
+    const hit = (Array.isArray(list) ? list : []).find(g => g.files && g.files[GH_FILE]);
+    if (hit) safeSet(GH_GIST, hit.id);
+    return hit ? hit.id : '';
+}
+async function cloudUpload(silent = false) {
+    if (!ghToken()) return openCloudSetup();
+    if (G.cloudBusy) return;
+    G.cloudBusy = true;
+    try {
+        const body = JSON.stringify({ description: '商店街物語 LinguaMachi 存檔備份', public: false, files: { [GH_FILE]: { content: JSON.stringify({ ...S, savedAt: new Date().toISOString() }) } } });
+        let id = await ghFindGist();
+        if (id) { try { await ghFetch('/gists/' + id, { method: 'PATCH', body }); } catch (e) { if (!/找不到/.test(e.message)) throw e; id = ''; } }
+        if (!id) { const g = await ghFetch('/gists', { method: 'POST', body }); safeSet(GH_GIST, g.id); }
+        safeSet(GH_AT, String(Date.now()));
+        if (!silent) { toast('☁️ 已上傳備份', 'good'); if (G.tab === 'me') renderMe(); }
+    } catch (e) { if (!silent) toast(e.message, 'bad', 4500); }
+    G.cloudBusy = false;
+}
+async function cloudDownload() {
+    if (!ghToken()) return openCloudSetup();
+    try {
+        const id = await ghFindGist();
+        if (!id) return toast('這個 GitHub 帳號裡還沒有備份，先在有進度的裝置上傳一次。', 'info', 4500);
+        const g = await ghFetch('/gists/' + id);
+        const f = g.files && g.files[GH_FILE];
+        if (!f) return toast('備份檔不存在。', 'bad');
+        const text = f.truncated ? await (await fetch(f.raw_url)).text() : f.content;
+        const d = safeParse(text);
+        if (!d || !Array.isArray(d.shops) || !d.dex) return toast('備份內容無法辨識。', 'bad');
+        G.cloudData = d;
+        showModal(`<div class="text-center"><div class="text-6xl">☁️</div><h3 class="text-xl font-black mt-2">要用雲端備份蓋掉這台裝置的進度嗎？</h3>
+            <div class="grid grid-cols-2 gap-2 mt-3 text-sm">
+                <div class="card p-2"><div class="text-xs" style="color:var(--muted)">雲端備份</div><div class="font-black">${d.shops.length} 間店・${Object.keys(d.dex).length} 個單字</div><div class="text-xs" style="color:var(--muted)">💴 ${d.coins || 0}<br>${d.savedAt ? esc(new Date(d.savedAt).toLocaleString()) : ''}</div></div>
+                <div class="card p-2"><div class="text-xs" style="color:var(--muted)">這台裝置</div><div class="font-black">${S.shops.length} 間店・${dexCount()} 個單字</div><div class="text-xs" style="color:var(--muted)">💴 ${S.coins}</div></div>
+            </div>
+            <p class="text-xs mt-2" style="color:var(--muted)">這台裝置目前的進度會被取代，無法復原。</p>
+            <div class="grid grid-cols-2 gap-2 mt-4"><button class="btn white" onclick="closeModal()">取消</button><button class="btn red" onclick="cloudRestore()">還原</button></div></div>`);
+    } catch (e) { toast(e.message, 'bad', 4500); }
+}
+function cloudRestore() {
+    const d = G.cloudData; if (!d) return;
+    delete d.savedAt;
+    safeSet(STORE_KEY, JSON.stringify(d));
+    save = () => {};
+    location.reload();
+}
+// 開啟自動上傳時：存檔後最多每 10 分鐘上傳一次
+function cloudAutoSync() {
+    if (!S.cloudAuto || !ghToken() || navigator.onLine === false || G.play) return;
+    if (Date.now() - Number(safeGet(GH_AT) || 0) < 10 * 60 * 1000) return;
+    clearTimeout(G.cloudTimer);
+    G.cloudTimer = setTimeout(() => cloudUpload(true), 4000);
+}
+function openCloudSetup() {
+    showModal(`<h3 class="text-xl font-black">☁️ 設定雲端備份</h3>
+        <p class="text-sm mt-2" style="color:var(--muted)">存檔會放進你自己 GitHub 帳號的一個「私人 Gist」。換手機時，在新裝置填同一把 Token 就能下載還原。</p>
+        <ol class="text-sm mt-3 space-y-2">
+            <li>1. 用 GitHub 帳號開啟 <b>github.com/settings/tokens/new</b></li>
+            <li>2. 說明隨意填，權限只勾 <b>gist</b>，按最下面的產生</li>
+            <li>3. 把產生的 Token（ghp_ 開頭）貼到下面</li>
+        </ol>
+        <input id="gh-in" type="password" class="field mt-3" placeholder="ghp_..." autocomplete="off" value="${esc(ghToken())}">
+        <p class="text-xs mt-2" style="color:var(--muted)">Token 只存在這台裝置的瀏覽器，只會送往 api.github.com。私人 Gist 不會公開列出，但知道網址的人仍然看得到，所以備份裡不含 Claude API Key。</p>
+        <div class="grid grid-cols-2 gap-2 mt-4"><button class="btn white" onclick="closeModal()">取消</button><button class="btn" onclick="saveGhToken()">儲存</button></div>`);
+}
+function saveGhToken() {
+    const v = ($('gh-in')?.value || '').trim();
+    try { if (v) localStorage.setItem(GH_TOKEN, v); else { localStorage.removeItem(GH_TOKEN); localStorage.removeItem(GH_GIST); localStorage.removeItem(GH_AT); } } catch {}
+    closeModal(); toast(v ? 'GitHub Token 已儲存 ✓' : '已移除雲端備份設定', 'good'); render();
+}
+function cloudHTML() {
+    const on = !!ghToken(), at = Number(safeGet(GH_AT) || 0);
+    return `<div class="card p-4 mt-4"><h3 class="font-black text-lg">☁️ 雲端備份</h3>
+        ${on ? `<p class="text-sm mt-1" style="color:var(--muted)">${at ? '上次上傳：' + esc(new Date(at).toLocaleString()) : '還沒上傳過'}</p>
+            <div class="grid grid-cols-2 gap-2 mt-3"><button class="btn white sm" onclick="cloudUpload()">⬆️ 上傳備份</button><button class="btn white sm" onclick="cloudDownload()">⬇️ 下載還原</button></div>
+            <div class="grid grid-cols-2 gap-2 mt-2"><button class="btn white sm" onclick="S.cloudAuto=!S.cloudAuto; save(); renderMe()">自動上傳：${S.cloudAuto ? '開' : '關'}</button><button class="btn white sm" onclick="openCloudSetup()">更換 Token</button></div>`
+            : `<p class="text-sm mt-1" style="color:var(--muted)">把存檔備份到你自己的 GitHub 帳號，換手機時可以下載還原。需要一把只有 Gist 權限的 Token。</p>
+            <button class="btn w-full mt-3" onclick="openCloudSetup()">設定雲端備份</button>`}
+    </div>`;
+}
+
+// ---------- 會話任務：每個情境三個小目標，由 Claude 判定是否達成 ----------
+async function loadMission(c) {
+    if (!c || !apiKey || navigator.onLine === false) return;
+    c.goalsLoading = true; if (G.chat === c) renderChat();
+    try {
+        const data = await callClaudeJSON(JSON_SYSTEM, `For the Japanese role-play scenario "${c.sc.value}" (${c.sc.label}), learner level JLPT ${S.level}: write 3 small, concrete things the learner should accomplish by speaking Japanese in this scene, in a natural order, easy enough for this level. Each one at most 14 Traditional Chinese characters, written as an action (e.g. 「點一碗拉麵」「問有沒有推薦的」「說要結帳」).
+JSON shape: {"goals":["…","…","…"]}`);
+        const goals = (Array.isArray(data?.goals) ? data.goals : []).filter(x => typeof x === 'string' && x.trim()).slice(0, 3);
+        if (goals.length === 3) c.goals = goals.map(text => ({ text: text.trim(), done: false }));
+    } catch {}
+    c.goalsLoading = false;
+    if (G.chat === c) renderChat();
+}
+function missionLine(c) {
+    if (!c.goals) return '';
+    return `\nMission goals for the learner: ${c.goals.map((g, i) => `${i + 1}) ${g.text}`).join(' ')}
+In every JSON reply also include "done": an array of 3 booleans saying which goals the learner has accomplished so far in this conversation. Judge only from what they actually said in their [JAPANESE] turns; asking how to say something in [CHINESE] does not count.`;
+}
+function applyMission(c, d) {
+    if (!c.goals || !Array.isArray(d.done)) return;
+    let fresh = 0;
+    c.goals.forEach((g, i) => { if (d.done[i] === true && !g.done) { g.done = true; fresh++; } });
+    if (!fresh) return;
+    S.coins += fresh * 80;
+    if (c.goals.every(g => g.done) && !c.missionDone) {
+        c.missionDone = true;
+        S.coins += 300; S.totals.missions = (S.totals.missions || 0) + 1;
+        addBond(activeShop(), 5);
+        playSound('win'); burst();
+        toast(`🎯 會話任務完成！💴 +${fresh * 80 + 300}`, 'gold', 4000);
+    } else toast(`🎯 達成 ${fresh} 個目標！💴 +${fresh * 80}`, 'good');
+}
+function missionHTML(c) {
+    if (c.goalsLoading) return '<div class="card p-3 mb-3 text-sm" style="color:var(--muted)">🎯 正在準備這個情境的任務…</div>';
+    if (!c.goals) return '';
+    return `<div class="card p-3 mb-3" style="background:var(--tint-note);border-color:var(--note-line)">
+        <div class="text-sm font-black mb-1">🎯 會話任務${c.missionDone ? '・全部完成！' : '（用日文做到這三件事）'}</div>
+        ${c.goals.map(g => `<div class="text-sm flex items-start gap-2" style="${g.done ? 'color:var(--green-d)' : ''}"><span>${g.done ? '✅' : '⬜'}</span><span style="${g.done ? 'text-decoration:line-through' : ''}">${esc(g.text)}</span></div>`).join('')}
+    </div>`;
+}
+
 // ---------- 每日開店獎勵 ----------
 function checkLogin() {
     ensureDaily();
@@ -2587,7 +3053,7 @@ function finishRun() {
         const coins = Math.round((100 + stars * 50 + (p.maxCombo >= comboNeed() ? 100 + sk('combo') * 50 : 0)) * (hasPerk('konbini') ? 1.2 : 1));
         const xp = gainXp(s, (fresh.length * 8 + stars * 4) * (1 + sk('memory') * .1));
         S.coins += coins; S.supplies.rice = (S.supplies.rice || 0) + fresh.length;
-        S.daily.new += fresh.length; wk().new += fresh.length; S.totals.stages++; if (stars === 3) S.totals.perfect++;
+        S.daily.new += fresh.length; wk().new += fresh.length; histAdd('n', fresh.length); S.totals.stages++; if (stars === 3) S.totals.perfect++;
         const pr = prog(p.street.id); pr.stars[p.idx] = Math.max(pr.stars[p.idx], stars);
         addBond(s, 1); save(); playSound('win'); if (stars === 3) burst();
         return showResult({ icon: '📦', title: '進貨完成！', stars, lines: [`新商品 ${fresh.length} 件上架`, `💴 +${coins}${p.maxCombo >= comboNeed() ? '（連擊獎勵）' : ''}`, `⭐ 評價 +${xp}・🍙 食材 +${fresh.length}`] });
@@ -2654,8 +3120,8 @@ function openShop() {
     else body = `<div class="text-center py-2"><div class="text-6xl">🪧</div>
         <p class="mt-2">租下一間空店面，答對 ${LOT_NEED} 題整修完成後，會開出一間新的店（${SHOP_TYPES.length} 種）。</p>
         <p class="text-sm mt-1" style="color:var(--muted)">目前 ${S.shops.length} 間店・整修中 ${S.lots.length}/${MAX_LOTS}</p>
-        <button class="btn orange w-full mt-3" ${S.coins >= LOT_PRICE && S.lots.length < MAX_LOTS ? '' : 'disabled'} onclick="buyLot()">💴 ${LOT_PRICE} 租下店面</button></div>`;
-    showModal(`<div class="flex items-center justify-between mb-3"><h3 class="text-xl font-black">🛍️ 市場</h3><span class="pill" style="background:#fff6d6;color:#a67c00">💴 ${S.coins}</span></div>
+        <button class="btn orange w-full mt-3" ${S.coins >= lotPrice() && S.lots.length < MAX_LOTS ? '' : 'disabled'} onclick="buyLot()">💴 ${lotPrice()} 租下店面</button></div>`;
+    showModal(`<div class="flex items-center justify-between mb-3"><h3 class="text-xl font-black">🛍️ 市場</h3><span class="pill" style="background:var(--tint-gold);color:var(--gold-ink)">💴 ${S.coins}</span></div>
         <div class="flex gap-2 mb-2">${tabs.map(([k, l]) => `<button class="chip ${G.shopTab === k ? 'active' : ''}" onclick="G.shopTab='${k}'; openShop()">${l}</button>`).join('')}</div>
         ${body}<button class="btn white w-full mt-3" onclick="closeModal()">關閉</button>`);
 }
@@ -2663,7 +3129,7 @@ function spend(n) { if (S.coins < n) { toast('日圓不夠…多進貨、多接�
 function buySupply(id) { const x = SUPPLIES.find(a => a.id === id); if (!x || !spend(supplyPrice(x))) return; S.supplies[id] = (S.supplies[id] || 0) + 1; save(); openShop(); }
 function buyBg(id) { const b = BGS.find(a => a.id === id); if (!b || S.bgs.includes(id) || !spend(b.price)) return; S.bgs.push(id); S.bg = id; save(); openShop(); if (G.tab === 'home') renderHome(); }
 function setBg(id) { if (!S.bgs.includes(id)) return; S.bg = id; save(); openShop(); if (G.tab === 'home') renderHome(); }
-function buyLot() { if (S.lots.length >= MAX_LOTS || !spend(LOT_PRICE)) return; S.lots.push({ id: 'l' + Date.now().toString(36), progress: 0, need: LOT_NEED }); save(); openShop(); if (G.tab === 'home') renderHome(); }
+function buyLot() { if (S.lots.length >= MAX_LOTS || !spend(lotPrice())) return; S.lots.push({ id: 'l' + Date.now().toString(36), progress: 0, need: LOT_NEED }); save(); openShop(); if (G.tab === 'home') renderHome(); }
 function openLot(id) {
     const l = S.lots.find(x => x.id === id); if (!l) return;
     if (l.progress < l.need) return toast(`還在整修：再答對 ${l.need - l.progress} 題就能開張。`);
@@ -2682,21 +3148,29 @@ function confirmLot(id) {
     S.shops.push(newShop(G.newType, name.slice(0, 12)));
     save(); closeModal(); render();
 }
-function openShopInfo(id) {
+function openShopInfo(id, tab) {
     const s = S.shops.find(x => x.id === id); if (!s) return;
+    if (tab) G.shopInfoTab = tab;
+    let cur = G.shopInfoTab || 'main';
+    if (cur === 'goods' && !has('goods')) cur = 'main';
     const li = levelInfo(s), nt = nextTierLv(s), on = s.id === activeShop().id;
-    showModal(`<div class="text-center">${shopArt(s, 140)}
-        <h3 class="text-2xl font-black mt-2">${esc(s.name)}${noren(s) ? ` <span style="color:var(--gold-d)">${'★'.repeat(noren(s))}</span>` : ''}</h3>
-        <div class="text-sm" style="color:var(--muted)">${typeOf(s).name}・Lv.${li.lv} ${tierName(s)}${nt ? `・Lv.${nt} 改裝` : '・最終階段'}</div>
-        <div class="pill mt-2" style="background:var(--pri-t);color:var(--pri-d)">✨ 特性：${PERKS[s.type]}</div>
+    const tabs = [['main', '🏮 概況'], ['manage', '🔧 經營'], ...(has('goods') ? [['goods', '📦 貨架']] : [])];
+    const body = cur === 'goods' ? shopGoodsHTML(s) : cur === 'manage' ? shopManageHTML(s) : `
+        <div class="pill mt-1" style="background:var(--pri-t);color:var(--pri-d)">✨ 特性：${PERKS[s.type]}</div>
         <div class="grid grid-cols-3 gap-2 mt-3 text-sm">
             <div class="card p-2"><div class="font-black">${freshness(s)}%</div><div class="text-xs" style="color:var(--muted)">🍙 新鮮度</div></div>
             <div class="card p-2"><div class="font-black">${popularity(s)}%</div><div class="text-xs" style="color:var(--muted)">😊 人氣</div></div>
-            <div class="card p-2"><div class="font-black">${'❤️'.repeat(hearts(s)) || '—'}</div><div class="text-xs" style="color:var(--muted)">💞 常客</div></div>
+            <div class="card p-2"><div class="font-black">${Math.round(shopIncome(s))}</div><div class="text-xs" style="color:var(--muted)">💰 每小時</div></div>
         </div>
-        ${shopManageHTML(s)}
+        ${shopBondHTML(s)}
         <div class="flex gap-2 mt-3"><input id="rename" class="field flex-1" maxlength="12" value="${esc(s.name)}"><button class="btn white sm" onclick="renameShop('${s.id}')">改名</button></div>
-        <div class="grid grid-cols-2 gap-2 mt-3"><button class="btn white" onclick="closeModal()">關閉</button><button class="btn" ${on ? 'disabled' : ''} onclick="setActive('${s.id}')">${on ? '目前主力店' : '設為主力店'}</button></div>
+        <button class="btn w-full mt-3" ${on ? 'disabled' : ''} onclick="setActive('${s.id}')">${on ? '目前主力店' : '設為主力店'}</button>`;
+    showModal(`<div class="text-center">${shopArt(s, 110)}
+        <h3 class="text-2xl font-black mt-1">${esc(s.name)}${noren(s) ? ` <span style="color:var(--gold-d)">${'★'.repeat(noren(s))}</span>` : ''}</h3>
+        <div class="text-sm" style="color:var(--muted)">${typeOf(s).name}・Lv.${li.lv} ${tierName(s)}${nt ? `・Lv.${nt} 改裝` : '・最終階段'}</div>
+        <div class="flex justify-center gap-2 mt-3">${tabs.map(([k, l]) => `<button class="chip ${cur === k ? 'active' : ''}" onclick="openShopInfo('${s.id}', '${k}')">${l}</button>`).join('')}</div>
+        ${body}
+        <button class="btn white w-full mt-3" onclick="closeModal()">關閉</button>
     </div>`);
 }
 function renameShop(id) { const s = S.shops.find(x => x.id === id), v = ($('rename')?.value || '').trim(); if (!s || !v) return; s.name = v.slice(0, 12); save(); closeModal(); render(); }
@@ -2741,23 +3215,22 @@ function renderDexList() {
     $('dex-list').innerHTML = list.length ? list.map((d, i) => {
         const st = STREETS.find(s => s.id === d.street);
         return `<button class="card p-3 text-left" onclick="openWord(${i})">
-            <div class="flex items-start justify-between gap-1"><div class="jp font-black text-lg leading-tight" style="word-break:break-word">${esc(d.word)}</div><span class="text-xs">${st ? st.emoji : ''}</span></div>
-            <div class="jp text-xs" style="color:var(--muted)">${esc([d.word !== d.kana ? d.kana : '', (showRomaji() || d.word === d.kana) ? d.romaji : ''].filter(Boolean).join('・'))}</div>
+            <div class="flex items-start justify-between gap-1"><div class="jp font-black text-lg" style="word-break:break-word;line-height:1.7">${wordRuby(d.word, d.kana)}</div><span class="text-xs">${st ? st.emoji : ''}</span></div>
+            <div class="jp text-xs" style="color:var(--muted)">${esc((showRomaji() || d.word === d.kana) ? d.romaji : '')}</div>
             <div class="text-sm mt-1 line-2">${esc(d.mean)}</div>
-            <div class="flex gap-1 mt-2">${[1, 3, 5].map(b => `<i class="flex-1 rounded-full" style="height:5px;background:${d.box >= b ? 'var(--green)' : '#eadfce'}"></i>`).join('')}</div>
+            <div class="flex gap-1 mt-2">${[1, 3, 5].map(b => `<i class="flex-1 rounded-full" style="height:5px;background:${d.box >= b ? 'var(--green)' : 'var(--line)'}"></i>`).join('')}</div>
         </button>`; }).join('') : `<div class="col-span-2 text-center py-10" style="color:var(--muted)"><div class="text-5xl mb-2">📦</div>${dexCount() ? '沒有符合的商品' : '商品帳還是空的，到「商店街」進貨吧'}</div>`;
 }
 function openWord(i) {
     const d = G.dexList[i]; if (!d) return;
     G.wordView = d;
     showModal(`<div class="text-center">
-        <div class="jp text-4xl font-black" style="word-break:break-word">${esc(d.word)}</div>
-        ${d.word !== d.kana ? `<div class="jp text-lg mt-1">${esc(d.kana)}</div>` : ''}
+        <div class="jp text-4xl font-black" style="word-break:break-word;line-height:1.75">${wordRuby(d.word, d.kana)}</div>
         <div class="text-sm" style="color:var(--muted)">${esc(d.romaji)}${d.pos ? ` ・ ${esc(d.pos)}` : ''}</div>
         <div class="text-xl font-black mt-2">${esc(d.mean)}</div>
         <div class="flex justify-center gap-2 mt-3"><button class="btn blue sm" onclick="speak(G.wordView.word)">🔊 發音</button><button class="btn white sm" onclick="speak(G.wordView.word, true)">🐢 慢速</button></div></div>
-        ${d.example ? `<button class="card p-3 mt-3 w-full text-left" onclick="speak(G.wordView.example)"><div class="jp font-black">🔊 ${esc(d.example)}</div>${exRomajiHTML(d)}<div class="text-sm mt-1" style="color:var(--muted)">${esc(d.trans || '')}</div></button>` : ''}
-        ${d.notes ? `<div class="card p-3 mt-2 text-sm" style="background:#fffbea;border-color:#f3d77b">💡 ${esc(d.notes)}</div>` : ''}
+        ${d.example ? `<button class="card p-3 mt-3 w-full text-left" onclick="speak(G.wordView.example)"><div class="jp font-black" style="line-height:1.9">🔊 ${exHTML(d)}</div>${exRomajiHTML(d)}<div class="text-sm mt-1" style="color:var(--muted)">${esc(d.trans || '')}</div></button>` : ''}
+        ${d.notes ? `<div class="card p-3 mt-2 text-sm" style="background:var(--tint-note);border-color:var(--note-line)">💡 ${esc(d.notes)}</div>` : ''}
         <div class="text-xs mt-3 text-center" style="color:var(--muted)">答對 ${d.correct || 0}・答錯 ${d.wrong || 0}・熟練度 ${d.box || 0}/5・下次盤點 ${esc(d.due || '—')}</div>
         <button class="btn white w-full mt-3" onclick="closeModal()">關閉</button>`);
 }
@@ -2788,13 +3261,14 @@ function renderKanaChart() {
 function renderChat() {
     const c = G.chat;
     if (!c) {
-        $('tab-chat').innerHTML = `<div class="card p-4 mt-1 anim-in" style="background:var(--indigo-t);border-color:#c5d9ec"><div class="font-black text-lg">💬 街角會話</div>
+        $('tab-chat').innerHTML = `<div class="card p-4 mt-1 anim-in" style="background:var(--indigo-t);border-color:var(--indigo-line)"><div class="font-black text-lg">💬 街角會話</div>
             <div class="text-sm mt-1" style="color:var(--muted)">選一個情境，跟店員或朋友用日文聊。打日文會拿到評分與日圓；不會說就直接打中文，對方會教你怎麼說。</div></div>
             <div class="grid grid-cols-2 gap-2 mt-3">${CHAT_SCENARIOS.map((s, i) => `<button class="btn white sm" style="justify-content:flex-start;text-align:left" onclick="startChat(${i})">${esc(s.label)}</button>`).join('')}</div>`;
         return;
     }
     $('tab-chat').innerHTML = `
         <div class="flex items-center gap-2 mt-1 mb-3"><div class="flex-1 font-black truncate">${esc(c.sc.label)}</div><button class="btn white sm" onclick="endChat()">換情境</button></div>
+        ${missionHTML(c)}
         <div id="chat-log" class="space-y-3 pb-24">${c.msgs.map(chatMsgHTML).join('')}${c.busy ? '<div class="msg" style="color:var(--muted)">…</div>' : ''}</div>
         <div class="chat-bar"><div class="max-w-xl mx-auto flex gap-2">
             <input id="chat-in" class="field flex-1 jp" style="padding:.65rem .9rem" placeholder="打日文，或打中文問怎麼說" autocomplete="off" onkeydown="if (event.key === 'Enter' && !event.isComposing) sendChat()">
@@ -2804,7 +3278,7 @@ function renderChat() {
     window.scrollTo({ top: document.body.scrollHeight });
 }
 function chatMsgHTML(m, i) {
-    if (m.role === 'me') return `<div class="msg me ${hasKana(m.text) ? 'jp' : ''}">${esc(m.text)}${m.score != null ? `<div class="mt-2 pt-2 text-sm" style="border-top:2px dashed #c5d9ec"><span class="pill" style="background:${m.score >= 80 ? 'var(--green-t)' : m.score >= 60 ? 'var(--orange-t)' : 'var(--red-t)'};color:${m.score >= 80 ? 'var(--green-d)' : m.score >= 60 ? 'var(--orange-d)' : 'var(--red-d)'}">${m.score} 分</span>${m.coins ? ` <span class="text-xs" style="color:#a67c00">💴 +${m.coins}</span>` : ''}
+    if (m.role === 'me') return `<div class="msg me ${hasKana(m.text) ? 'jp' : ''}">${esc(m.text)}${m.score != null ? `<div class="mt-2 pt-2 text-sm" style="border-top:2px dashed var(--indigo-line)"><span class="pill" style="background:${m.score >= 80 ? 'var(--green-t)' : m.score >= 60 ? 'var(--orange-t)' : 'var(--red-t)'};color:${m.score >= 80 ? 'var(--green-d)' : m.score >= 60 ? 'var(--orange-d)' : 'var(--red-d)'}">${m.score} 分</span>${m.coins ? ` <span class="text-xs" style="color:var(--gold-ink)">💴 +${m.coins}</span>` : ''}
         ${m.feedback ? `<div class="mt-1">${esc(m.feedback)}</div>` : ''}
         ${(m.corrections || []).map(c => `<div class="mt-1 jp"><s style="color:var(--red-d)">${esc(c.original)}</s> → <b style="color:var(--green-d)">${esc(c.corrected)}</b><div class="text-xs" style="color:var(--muted)">${esc(c.reason || '')}</div></div>`).join('')}</div>` : ''}</div>`;
     const t = m.teaching;
@@ -2812,8 +3286,8 @@ function chatMsgHTML(m, i) {
         ${t ? `<div class="text-sm mb-2 pb-2" style="border-bottom:2px dashed var(--line)"><div class="font-black">📝 「${esc(t.meaning || '')}」可以這樣說：</div>
             ${(t.expressions || []).map((e, j) => `<button class="block w-full text-left bg-transparent border-0 p-0 mt-1.5" onclick="speak(G.chat.msgs[${i}].teaching.expressions[${j}].japanese)"><span class="jp font-black">🔊 ${esc(e.japanese)}</span><span class="block text-xs" style="color:var(--muted)">${esc(e.kana || '')} ${esc(e.romaji || '')}${e.note ? `・${esc(e.note)}` : ''}</span></button>`).join('')}
             ${t.tip ? `<div class="text-xs mt-1.5">💡 ${esc(t.tip)}</div>` : ''}</div>` : ''}
-        <button class="block w-full text-left bg-transparent border-0 p-0" onclick="speak(G.chat.msgs[${i}].text)"><span class="jp font-black">🔊 ${esc(m.text)}</span></button>
-        ${m.kana ? `<div class="jp text-xs mt-0.5" style="color:var(--muted)">${esc(m.kana)}</div>` : ''}${showRomaji() && m.romaji ? `<div class="text-xs" style="color:var(--muted)">${esc(m.romaji)}</div>` : ''}
+        <button class="block w-full text-left bg-transparent border-0 p-0" onclick="speak(G.chat.msgs[${i}].text)"><span class="jp font-black" style="line-height:1.9">🔊 ${m.ruby ? rubyText(m.ruby) : esc(m.text)}</span></button>
+        ${m.kana && !m.ruby ? `<div class="jp text-xs mt-0.5" style="color:var(--muted)">${esc(m.kana)}</div>` : ''}${showRomaji() && m.romaji ? `<div class="text-xs" style="color:var(--muted)">${esc(m.romaji)}</div>` : ''}
         <div class="text-sm mt-1" style="color:var(--muted)">${esc(m.chinese || '')}</div></div>`;
 }
 function startChat(i) {
@@ -2821,7 +3295,7 @@ function startChat(i) {
     const sc = CHAT_SCENARIOS[i];
     const g = CHAT_GREETINGS[sc.value] || { greeting: 'こんにちは！今日はどうされましたか？', chinese: '你好！今天有什麼事嗎？' };
     G.chat = { sc, system: chatSystem(sc, g.greeting), history: [], msgs: [{ role: 'ai', text: g.greeting, chinese: g.chinese }], busy: false };
-    renderChat(); speak(g.greeting);
+    renderChat(); speak(g.greeting); loadMission(G.chat);
 }
 function endChat() { stopListen(); G.chat = null; renderChat(); window.scrollTo({ top: 0 }); }
 function chatMic() {
@@ -2838,7 +3312,7 @@ async function sendChat() {
     c.msgs.push(me); c.history.push({ role: 'user', content: `[${isJa ? 'JAPANESE' : 'CHINESE'}] ${text}` });
     c.busy = true; renderChat();
     try {
-        const { text: raw, content } = await callClaude({ system: c.system, messages: c.history, maxTokens: 8000 });
+        const { text: raw, content } = await callClaude({ system: c.system + missionLine(c), messages: c.history, maxTokens: 8000 });
         if (G.chat !== c) return;
         let d; try { d = parseJSON(raw); } catch { d = { reply: raw, chinese: '' }; }
         // 回傳的完整 content（含 thinking 區塊）原樣放回對話紀錄
@@ -2852,7 +3326,8 @@ async function sendChat() {
             addBond(s, 2); gainXp(s, 3); setPop(s, popularity(s) + 3);
             playSound(me.score >= 60 ? 'coin' : 'tap');
         }
-        c.msgs.push({ role: 'ai', text: String(d.reply || ''), kana: d.kana || '', romaji: d.romaji || '', chinese: d.chinese || '', teaching: d.teaching && Array.isArray(d.teaching.expressions) ? d.teaching : null });
+        c.msgs.push({ role: 'ai', text: String(d.reply || ''), kana: d.kana || '', ruby: validRuby(d.ruby, d.reply) ? d.ruby : '', romaji: d.romaji || '', chinese: d.chinese || '', teaching: d.teaching && Array.isArray(d.teaching.expressions) ? d.teaching : null });
+        applyMission(c, d);
         c.busy = false; save(); renderChat(); speak(d.reply);
     } catch (e) {
         if (G.chat !== c) return;
@@ -2872,11 +3347,12 @@ function renderMe() {
     const stat = (v, l) => `<div class="card p-3 text-center"><div class="text-2xl font-black">${v}</div><div class="text-xs" style="color:var(--muted)">${l}</div></div>`;
     const known = MODELS.some(m => m[0] === model);
     $('tab-me').innerHTML = `
-    ${ownerHTML()}
+    ${has('skills') ? ownerHTML() : ''}
     <div class="grid grid-cols-2 gap-2 mt-4">
         ${stat(dexCount(), '📒 已收錄單字')}${stat(S.streak + ' 天', '🔥 連續學習')}${stat(acc + '%', '✅ 答對率')}${stat(S.shops.length + ' 間', '🏘️ 店鋪')}
         ${stat(S.totals.critics + '/' + STREETS.length, '👑 通過評鑑')}${stat(S.totals.chats, '💬 會話句數')}
     </div>
+    ${statsHTML()}
     <div class="card p-4 mt-4"><h3 class="font-black text-lg mb-3">🏅 成就 <span class="text-sm" style="color:var(--muted)">${S.ach.length}/${ACHIEVEMENTS.length}</span></h3>
         <div class="grid grid-cols-4 gap-2">${ACHIEVEMENTS.map(a => { const got = S.ach.includes(a.id); let v = 0; try { v = a.v(); } catch {} return `<button class="badge ${got ? 'got' : ''}" onclick="toast('${esc(a.name)}：${esc(a.desc)}（💴 ${a.coins}）')">
             <span class="b-ico" style="${got ? '' : 'filter:grayscale(1);opacity:.45'}">${a.icon}</span><span class="b-name">${a.name}</span>
@@ -2895,6 +3371,8 @@ function renderMe() {
         <div class="grid grid-cols-2 gap-2">
             <button class="btn white sm" onclick="S.sound=!S.sound; save(); renderMe()">${S.sound ? '🔊 音效：開' : '🔇 音效：關'}</button>
             <button class="btn white sm" onclick="S.fluent=!(S.fluent !== false); save(); location.reload()">🎨 3D 圖示：${S.fluent !== false ? '開' : '關'}</button>
+            <button class="btn white sm" onclick="cycleTheme()">🌙 外觀：${{ auto: '跟隨系統', light: '淺色', dark: '深色' }[S.theme || 'auto']}</button>
+            <button class="btn white sm" onclick="S.speakOn=!(S.speakOn !== false); save(); renderMe()">🎤 口說題：${!(window.SpeechRecognition || window.webkitSpeechRecognition) ? '此瀏覽器不支援' : S.speakOn !== false ? '開' : '關'}</button>
         </div>
         <button class="btn white sm w-full" onclick="startTour()">📖 重看新手教學</button></div>
     <div id="me-api" class="card p-4 mt-4"><h3 class="font-black text-lg">🔑 Claude API</h3>
@@ -2909,6 +3387,7 @@ function renderMe() {
         <div class="grid grid-cols-2 gap-2"><button class="btn white sm" onclick="exportData()">💾 匯出存檔</button><button class="btn white sm" onclick="$('import-file').click()">📂 匯入存檔</button></div>
         <input id="import-file" type="file" accept="application/json,.json" class="hidden" onchange="importData(this)">
         <p class="text-xs mt-2" style="color:var(--muted)">存檔只在這台裝置的瀏覽器裡，換裝置請先匯出。</p></div>
+    ${cloudHTML()}
     <div id="me-restart" class="card p-4 mt-4 flex items-center gap-3"><div class="text-3xl">🔄</div>
         <div class="flex-1"><div class="font-black">重新開始</div><div class="text-xs" style="color:var(--muted)">從第一台屋台重來。可以選擇保留學過的單字</div></div>
         <button class="btn red sm" onclick="resetData()">重新開始</button></div>
@@ -2920,7 +3399,7 @@ const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.
 function canInstall() { return !isStandalone() && (!!installEvt || isIOS()); }
 function installBannerHTML() {
     if (S.installHide || !canInstall() || !S.shops.length) return '';
-    return `<div class="card p-3 mt-4 flex items-center gap-3" style="background:var(--indigo-t);border-color:#c5d9ec">
+    return `<div class="card p-3 mt-4 flex items-center gap-3" style="background:var(--indigo-t);border-color:var(--indigo-line)">
         <img src="icons/icon-192.png" alt="" class="rounded-2xl" style="width:44px;height:44px" onerror="this.remove()">
         <div class="flex-1 min-w-0"><div class="font-black">安裝成 App</div><div class="text-xs" style="color:var(--muted)">加到主畫面，全螢幕開啟，沒有網路也能盤點和接單</div></div>
         <div class="flex flex-col gap-1.5"><button class="btn sm indigo" onclick="installApp()">安裝</button><button class="border-0 bg-transparent text-xs" style="color:var(--muted)" onclick="S.installHide = true; save(); renderHome()">不用了</button></div></div>`;
@@ -2985,7 +3464,7 @@ function confirmReset(kind) {
 function doReset(kind) {
     try {
         if (kind === 'shop') {
-            const keep = { level: S.level, style: S.style, romaji: S.romaji, sound: S.sound, rate: S.rate, fluent: S.fluent, dex: S.dex, legacy: S.legacy, grammarSeen: S.grammarSeen, installHide: S.installHide, tutorial: S.tutorial };
+            const keep = { level: S.level, style: S.style, romaji: S.romaji, theme: S.theme, speakOn: S.speakOn, sound: S.sound, rate: S.rate, fluent: S.fluent, dex: S.dex, legacy: S.legacy, grammarSeen: S.grammarSeen, installHide: S.installHide, tutorial: S.tutorial };
             localStorage.setItem(STORE_KEY, JSON.stringify({ ...defaultState(), ...keep }));
         } else localStorage.removeItem(STORE_KEY);
     } catch {}
@@ -3018,9 +3497,8 @@ const TOUR = [
     { tab: 'home', sel: '#home-stats', title: '四項數值', text: '⭐ 評價是店鋪的經驗值。🍙 新鮮度和 😊 人氣會隨時間下降：新鮮度太低評價減半，人氣高則有加成。💞 常客靠進貨、打掃和會話累積。' },
     { tab: 'home', sel: '#home-acts', title: '照顧店鋪', text: '🍙 補貨：用食材補新鮮度。🧹 打掃：每 30 分鐘一次，補人氣。📣 叫賣：30 秒快問快答。🎐 裝潢：換店面背景。' },
     { tab: 'home', sel: '#home-stock', title: '進貨＝學新單字', text: '這是最主要的玩法。每一關 Claude 會出 5 個新單字，先看商品卡，再答 10 題。需要先設定 Claude API Key（最後一步會帶你去）。' },
-    { tab: 'home', sel: '#home-open', title: '今日營業', text: '學到單字後就能玩，兩個都不需要網路。🛎️ 接單：聽客人用日文點什麼，從貨架挑出來。🃏 陳列配對：翻牌把商品和意思配成對。' },
-    { tab: 'home', sel: '#home-town', title: '我的商店街', text: '你不在的時候店鋪照常營業，回來記得按「收款」。之後可以租空店面開新店，每種店有不同特性。點任何一間店，可以升級設備、派店員、把單字上架。' },
-    { tab: 'map', sel: '.trail', title: '商店街地圖', text: '共 16 條街，每條街 5 關進貨。全部完成後評論家會來評鑑，通過就解鎖下一條街、送一間空店面，那位評論家也會成為可以派駐的店員。' },
+    { tab: 'home', sel: '#home-town', title: '我的商店街', text: '你不在的時候店鋪照常營業，回來記得按「收款」。之後可以租空店面開新店，每種店有不同特性。隨著進度，還會陸續開放上架商品、設備、店員等功能，開放時都會有說明。' },
+    { tab: 'map', sel: '#map-street', title: '商店街地圖', text: '共 16 條街，每條街從一丁目到五丁目有五間批發店，一間一間進貨。五間都進過貨後，路底的評論家會來評鑑，通過就解鎖下一條街、送一間空店面，那位評論家也會成為可以派駐的店員。' },
     { tab: 'map', sel: '#map-dojo', title: '文法道場', text: '每次一份講義加 5 題。往下還有五十音道場，不需要網路；還不熟假名的話，建議先從那裡開始。' },
     { tab: 'dex', sel: '#tab-dex', title: '商品帳', text: '學過的單字都收在這裡，會依 1・3・7・14・30 天排入「盤點」（複習）。到期沒盤點，上架的商品就會過期。這一頁也有完整的五十音表。' },
     { tab: 'chat', sel: '#tab-chat', title: '會話', text: '選一個情境，和 AI 用日文對話。打日文會得到評分和日圓；不會說就直接打中文，對方會教你怎麼說。' },
@@ -3118,7 +3596,7 @@ document.addEventListener('keydown', e => {
     const typing = e.target?.tagName === 'INPUT';
     if (e.key === 'Enter') {
         if ($('sheet').classList.contains('show')) { e.preventDefault(); nextChallenge(); }
-        else if (!typing) { const b = $('play-foot').querySelector('button:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } }
+        else if (!typing) { if (p.queue[p.pos]?.kind === 'speak') { e.preventDefault(); startSpeak(); return; } const b = $('play-foot').querySelector('button:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } }
         return;
     }
     if (typing) return;
@@ -3131,6 +3609,8 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 setInterval(() => { if (G.tab === 'home' && !G.play && !G.modalOpen && document.visibilityState === 'visible') renderHomeStats(); }, 60000);
 
 ensureDaily();
+applyTheme();
+if (S.shops.length) checkUnlocks();
 fluentify(document.body);
 render();
 if (!S.shops.length) openWelcome(); else checkLogin();
@@ -3141,7 +3621,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 // 開啟幾秒後，在背景補齊已學單字缺少的句子拼音
-setTimeout(backfillRomaji, 1500);
+setTimeout(() => { backfillRomaji(); backfillRuby(); }, 1500);
 // 請瀏覽器不要自動清掉存檔
 if (S.shops.length) navigator.storage?.persist?.().catch(() => {});
 // App 圖示長按的捷徑：./?go=review、order、kana

@@ -1,3 +1,4 @@
 art/raw/
 *.bak.*
 .claude/
+node_modules/
