@@ -441,6 +441,64 @@
         .heatmap .heat { width: 100%; }
         .heat.h1 { background: color-mix(in srgb, var(--green) 30%, var(--line)); } .heat.h2 { background: color-mix(in srgb, var(--green) 55%, var(--line)); }
         .heat.h3 { background: color-mix(in srgb, var(--green) 80%, var(--line)); } .heat.h4 { background: var(--green); }
+        /* ===== 答題畫面：店裡櫃台的風格（印章進度、商品吊牌、品書牌、收據） ===== */
+        :root { --paper: #fffaf0; --paper-line: #dcc7a2; --wood-a: #f4dfb8; --wood-b: #e8cb96; --wood-line: #c7a467; --stamp: #c8321f; }
+        :root[data-theme="dark"] { --paper: #2f2721; --paper-line: #57463a; --wood-a: #4a3b2c; --wood-b: #3d3024; --wood-line: #6b553c; --stamp: #ff8a70; }
+        #play { background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 0) 0 0 / 14px 14px, var(--bg); }
+        /* 最上面一條暖簾 */
+        #play::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 12px; z-index: 1; pointer-events: none;
+            background: radial-gradient(circle at 50% 0, var(--pri) 0 9px, transparent 10px) 0 0 / 22px 12px repeat-x; }
+        #play-head { padding-top: 1.35rem !important; position: relative; z-index: 2; }
+        /* 離開鈕：小方牌 */
+        #play-head > button:first-child { width: 2.1rem; height: 2.1rem; flex-shrink: 0; padding: 0 !important; font-size: 1rem !important; border-radius: 9px; display: grid; place-items: center;
+            background: var(--paper) !important; border: 2px solid var(--paper-line) !important; border-bottom-width: 4px !important; color: var(--muted) !important; }
+        /* 進度：一題一個印章格 */
+        .stamps { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+        .stamps i { width: 17px; height: 17px; border-radius: 50%; border: 2px dashed var(--paper-line); background: transparent; position: relative; flex-shrink: 0; }
+        .stamps i.ok { border: 2px solid var(--stamp); background: var(--stamp); transform: rotate(-8deg); }
+        .stamps i.ok::after { content: ''; position: absolute; left: 4px; top: 2px; width: 4px; height: 7px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(40deg); }
+        .stamps i.ng { border: 2px solid var(--muted); opacity: .55; }
+        .stamps i.ng::after { content: ''; position: absolute; left: 2px; right: 2px; top: 5px; height: 2px; background: var(--muted); transform: rotate(-35deg); }
+        .stamps i.cur { border: 2px solid var(--pri); box-shadow: 0 0 0 3px color-mix(in srgb, var(--pri) 22%, transparent); animation: stampPulse 1.4s ease-in-out infinite; }
+        @keyframes stampPulse { 50% { transform: scale(1.18); } }
+        #play-head .bar { height: 10px; background: var(--paper-line); }
+        .lives { white-space: nowrap; font-size: 1.05rem; letter-spacing: -2px; }
+        .combo-stamp { flex-shrink: 0; border: 2px solid var(--stamp); color: var(--stamp); border-radius: 8px; padding: 0 .4rem; font-size: .7rem; font-weight: 900; transform: rotate(-5deg); line-height: 1.5; }
+        .combo-stamp b { font-size: 1rem; margin-left: 2px; }
+        /* 題目：索引標籤＋商品吊牌 */
+        .q-title { display: inline-block; margin: 0 0 0 14px; padding: .22rem .75rem .18rem; border-radius: 10px 10px 0 0; background: var(--ink); color: var(--bg); font-size: .8rem; font-weight: 900; }
+        .q-tag { position: relative; background: var(--paper); border: 2px solid var(--paper-line); border-bottom-width: 5px; border-radius: 6px 18px 18px 18px; padding: 1.5rem 1.25rem 1.25rem; text-align: center; }
+        .q-tag::before { content: ''; position: absolute; left: 50%; top: 9px; width: 11px; height: 11px; margin-left: -6px; border-radius: 50%; background: var(--bg); border: 2px solid var(--paper-line); }
+        .q-tag::after { content: ''; position: absolute; left: 50%; top: -15px; width: 2px; height: 26px; background: var(--paper-line); transform: rotate(14deg); transform-origin: 50% 100%; }
+        /* 選項：木製品書牌，編號是一二三四的紅印 */
+        .opts { display: grid; gap: .6rem; }
+        .opts.two { grid-template-columns: 1fr 1fr; }
+        #play .opt { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--paper), color-mix(in srgb, var(--paper) 86%, var(--wood-b))); border: 2px solid var(--paper-line); border-bottom-width: 5px;
+            border-radius: 8px 12px 12px 8px; padding: .8rem .8rem .8rem 1.15rem; font-size: 1.02rem; gap: .6rem; color: var(--ink); }
+        #play .opt::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: var(--pri); }
+        #play .opt .k { width: 1.75rem; height: 1.75rem; border-radius: 50%; border: 2px solid var(--stamp); color: var(--stamp); font-size: .85rem; font-weight: 900; background: transparent; transform: rotate(-6deg); }
+        #play .opt:hover:not(:disabled) { border-color: var(--wood-line); background: linear-gradient(180deg, var(--paper), var(--wood-a)); }
+        #play .opt.ok { border-color: var(--green); background: var(--green-t); color: var(--green-d); }
+        #play .opt.ok::before { background: var(--green); } #play .opt.ok .k { border-color: var(--green); color: var(--green-d); }
+        #play .opt.bad { border-color: var(--red); background: var(--red-t); color: var(--red-d); }
+        #play .opt.bad::before { background: var(--red); } #play .opt.bad .k { border-color: var(--red); color: var(--red-d); }
+        #play .opt.center { padding-left: 1.15rem; }
+        .opts.two .opt { flex-direction: column; align-items: center; text-align: center; gap: .35rem; padding: .7rem .5rem .75rem .85rem; }
+        /* 排假名、排句子：木牌 */
+        #play .tile { background: linear-gradient(180deg, var(--wood-a), var(--wood-b)); border: 2px solid var(--wood-line); border-bottom-width: 5px; border-radius: 9px; color: var(--ink); }
+        #play .slot { border-bottom-style: dashed !important; }
+        #play .field { background: var(--paper); border-color: var(--paper-line); border-bottom-width: 4px; border-radius: 10px; }
+        /* 結果：一張蓋了章的收據 */
+        .sheet { --paper: #fffdf7; box-shadow: 0 -10px 30px rgba(58, 42, 34, .18); padding-top: 1.1rem; }
+        .sheet.good, .sheet.bad { background: var(--paper); border-top: 3px dashed #d9c9ae; }
+        .sheet::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 9px;
+            background: linear-gradient(-45deg, #fffdf7 6px, transparent 0) 0 0 / 12px 9px, linear-gradient(45deg, #fffdf7 6px, transparent 0) 0 0 / 12px 9px; }
+        .sheet.good::after, .sheet.bad::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; }
+        .sheet.good::after { background: var(--green); } .sheet.bad::after { background: var(--red); }
+        .hanko { flex-shrink: 0; width: 3.4rem; height: 3.4rem; border-radius: 50%; border: 3px solid #c8321f; color: #c8321f; display: grid; place-items: center; font-family: 'Noto Sans JP', sans-serif; font-weight: 900; font-size: 1rem; line-height: 1.05;
+            text-align: center; transform: rotate(-12deg); box-shadow: inset 0 0 0 2px #fffdf7, inset 0 0 0 3px #c8321f; animation: hankoIn .32s cubic-bezier(.2, 1.6, .4, 1) both; }
+        .hanko.ng { border-color: #5f6f8a; color: #5f6f8a; box-shadow: inset 0 0 0 2px #fffdf7, inset 0 0 0 3px #5f6f8a; border-radius: 10px; font-size: .82rem; width: auto; min-width: 3.4rem; height: 2.6rem; padding: 0 .35rem; white-space: nowrap; margin: .3rem 0 0 .35rem; }
+        @keyframes hankoIn { from { transform: rotate(-12deg) scale(2.2); opacity: 0; } }
         /* 漢字上方的假名 */
         ruby { ruby-position: over; }
         rt { font-size: .45em; font-weight: 700; color: var(--muted); letter-spacing: 0; user-select: none; }
@@ -2274,12 +2332,13 @@ function makeRun(mode, extra = {}) {
 }
 function renderHead() {
     const p = G.play;
-    const pct = p.queue.length ? p.pos / p.queue.length * 100 : 0;
-    const right = p.mode === 'critic' ? `<span class="font-black whitespace-nowrap">${'❤️'.repeat(Math.max(0, p.hearts))}${'🤍'.repeat(Math.max(0, p.maxHearts - Math.max(0, p.hearts)))}</span>`
+    const right = p.mode === 'critic' ? `<span class="lives" aria-label="剩下 ${Math.max(0, p.hearts)} 次機會">${Array.from({ length: p.maxHearts }, (_, i) => `<span style="${i < p.hearts ? '' : 'filter:grayscale(1);opacity:.3'}">🏮</span>`).join('')}</span>`
         : p.mode === 'rush' ? `<span class="pill" style="background:var(--tint-gold);color:var(--gold-ink)">📣 ${p.first}</span>`
-        : p.combo >= 2 ? `<span class="pill" style="background:var(--orange-t);color:var(--orange-d)">🔥 ${p.combo}</span>` : '';
-    $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="quitPlay()" aria-label="離開">✕</button>
-        <div class="bar flex-1 ${p.mode === 'rush' ? 'timer' : ''}"><i id="play-bar" style="width:${p.mode === 'rush' ? 100 : pct}%"></i></div>${right}`;
+        : p.combo >= 2 ? `<span class="combo-stamp">連続<b>${p.combo}</b></span>` : '';
+    // 一題一個印章格：答對蓋紅印、答錯畫一槓、目前這題亮起來
+    const track = p.mode === 'rush' ? '<div class="bar flex-1 timer"><i id="play-bar" style="width:100%"></i></div>'
+        : `<div class="stamps flex-1" role="progressbar" aria-valuenow="${p.pos}" aria-valuemax="${p.queue.length}">${p.queue.map((c, i) => `<i class="${i < p.pos ? (c.result ? 'ok' : 'ng') : i === p.pos ? 'cur' : ''}"></i>`).join('')}</div>`;
+    $('play-head').innerHTML = `<button onclick="quitPlay()" aria-label="離開">✕</button>${track}${right}`;
 }
 function renderLoading(text) {
     $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="quitPlay()" aria-label="離開">✕</button><div class="flex-1"></div>`;
@@ -2348,7 +2407,7 @@ function renderChallenge() {
         : `<div class="${ch.bigJp ? 'jp text-4xl' : 'text-3xl'} font-black" style="word-break:break-word${ch.bigHTML ? ';line-height:1.75' : ''}">${ch.bigHTML || esc(ch.big)}</div>${ch.sub ? `<div class="jp mt-1" style="color:var(--muted)">${esc(ch.sub)}</div>` : ''}${ch.zh ? `<div class="text-sm mt-1" style="color:var(--muted)">${esc(ch.zh)}</div>` : ''}${ch.audio ? `<button class="btn white sm mt-3" onclick="replayAudio()">🔊 聽發音</button>` : ''}`;
     let inner = '';
     if (ch.kind === 'choice' || ch.kind === 'grammar') {
-        inner = `<div class="space-y-2.5">${ch.options.map((o, i) => `<button class="opt ${o.jp ? 'jp' : ''}" data-i="${i}" ${o.cut ? 'disabled style="opacity:.35"' : ''} onclick="answerOption(${i})"><span class="k">${i + 1}</span><span>${esc(o.label)}${o.sub ? `<small class="block text-xs" style="color:var(--muted);font-weight:700">${esc(o.sub)}</small>` : ''}</span></button>`).join('')}</div>`;
+        inner = `<div class="opts ${ch.options.every(o => [...o.label].length <= 7) ? 'two' : ''}">${ch.options.map((o, i) => `<button class="opt ${o.jp ? 'jp' : ''}" data-i="${i}" ${o.cut ? 'disabled style="opacity:.35"' : ''} onclick="answerOption(${i})"><span class="k jp">${'一二三四'[i] || i + 1}</span><span>${esc(o.label)}${o.sub ? `<small class="block text-xs" style="color:var(--muted);font-weight:700">${esc(o.sub)}</small>` : ''}</span></button>`).join('')}</div>`;
     } else if (ch.kind === 'build') {
         inner = `<div id="slots" class="flex flex-wrap justify-center mb-6 jp" style="min-height:3.4rem"></div><div id="tiles" class="flex flex-wrap justify-center gap-2 jp"></div>`;
     } else if (ch.kind === 'speak') {
@@ -2359,8 +2418,8 @@ function renderChallenge() {
     }
     $('play-body').innerHTML = `<div class="anim-in pt-2">
         ${p.mode === 'critic' ? `<div class="bar timer mb-3" style="height:8px"><i id="q-timer" style="width:100%"></i></div>` : ''}
-        <div class="text-sm font-black mb-3" style="color:var(--muted)">${ch.retry ? '🔁 再試一次・' : ''}${esc(ch.title)}</div>
-        <div class="card p-5 text-center mb-4">${big}</div>${inner}</div>`;
+        <div class="q-title">${ch.retry ? '🔁 再試一次・' : ''}${esc(ch.title)}</div>
+        <div class="q-tag mb-4">${big}</div>${inner}</div>`;
     $('play-foot').innerHTML = ch.kind === 'build' ? `<button id="confirm-btn" class="btn w-full text-lg" disabled onclick="submitBuild()">確認</button>`
         : ch.kind === 'type' ? `<button class="btn w-full text-lg" onclick="submitType()">確認</button>` : ch.kind === 'speak' ? `<button class="btn white w-full" onclick="skipSpeak()">現在不方便出聲，換一題</button>` : hintBtnHTML();
     if (ch.kind === 'build') renderBuild();
@@ -2435,6 +2494,7 @@ function resolve(ok) {
     const p = G.play, ch = p.queue[p.pos];
     if (p.locked) return;
     p.locked = true;
+    ch.result = ok;
     if (p.timer && p.mode !== 'rush') { clearInterval(p.timer); p.timer = null; }
     S.totals.answered++; markActive(); ensureDaily();
     if (ok) {
@@ -2463,7 +2523,7 @@ function showSheet(ok, ch) {
     $('sheet').className = `sheet show ${ok ? 'good' : 'bad'}`;
     $('sheet-inner').innerHTML = `
         <div class="flex items-start gap-3">
-            <div class="text-3xl">${ok ? '✅' : '❌'}</div>
+            <div class="hanko ${ok ? '' : 'ng'}">${ok ? '合格' : '惜しい'}</div>
             <div class="flex-1 min-w-0">
                 <div class="font-black text-lg" style="color:${ok ? 'var(--green-d)' : 'var(--red-d)'}">${ok ? pick(['答對了！', 'お見事！', '好眼力！', 'すごい！']) : '正確答案'}</div>
                 <div class="jp font-black mt-0.5" style="word-break:break-word">${esc(ch.answerText || '')}</div>
@@ -2507,7 +2567,7 @@ function renderIntro() {
     $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="quitPlay()" aria-label="離開">✕</button>
         <div class="flex-1 text-center font-black">📦 新商品到貨 ${p.intro + 1}/${p.words.length}</div><span style="width:1.5rem"></span>`;
     $('play-body').innerHTML = `<div class="anim-in pt-3">
-        <div class="card p-6 text-center">
+        <div class="q-tag" style="padding:1.75rem 1.25rem 1.5rem">
             <div class="text-xs font-black mb-2" style="color:${p.street.cd}">${p.street.emoji} ${p.street.name}・${'⭐'.repeat(w.rarity)}</div>
             <div class="jp text-5xl font-black" style="word-break:break-word;line-height:1.75">${wordRuby(w.word, w.kana)}</div>
             <div class="text-sm mt-1" style="color:var(--muted)">${esc(w.romaji)}${w.pos ? ` ・ ${esc(w.pos)}` : ''}</div>
