@@ -1,7 +1,7 @@
 // 商店街物語 LinguaMachi - Service Worker
 // 讓 App 可以安裝到手機，並在沒有網路時也能開啟（盤點、接單、陳列配對、五十音、叫賣不需要 API）
 // 改了 SHELL 或 OPTIONAL 清單時把 VERSION 加一，舊快取會自動清掉
-const VERSION = 'shotengai-v3';
+const VERSION = 'shotengai-v4';
 const SHELL = ['./', './index.html', './tailwind.css', './manifest.webmanifest'];
 // 圖示與美術：有就預先快取，缺檔不影響安裝
 const OPTIONAL = [
@@ -17,7 +17,9 @@ const CDN = [
     'https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js'
 ];
 const RUNTIME = `${VERSION}-runtime`;
-const NEVER_CACHE = ['api.anthropic.com'];
+const NEVER_CACHE = ['api.anthropic.com', 'api.github.com', 'gist.githubusercontent.com'];
+// 只有這些外部網域的靜態資源會被快取；其他跨網域請求一律直接走網路
+const CDN_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
@@ -58,6 +60,8 @@ self.addEventListener('fetch', event => {
         );
         return;
     }
+
+    if (!CDN_HOSTS.includes(url.hostname)) return;
 
     // CDN（字型、彩帶特效）：先用快取，背景再更新
     event.respondWith(

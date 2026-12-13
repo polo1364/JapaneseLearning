@@ -420,6 +420,8 @@
         :root[data-theme="dark"] .badge { background: #2f2721; }
         :root[data-theme="dark"] .slot { border-bottom-color: #5a4a3d; }
         :root[data-theme="dark"] .modal-bg { background: rgba(0, 0, 0, .62); }
+        :root[data-theme="dark"] :is(.stall-tag, .stall-icon) { color: var(--c); }
+        :root[data-theme="dark"] .stall.done .stall-icon { color: var(--green-d); }
         :root[data-theme="dark"] .stall.locked .stall-roof { background: #4a4038; } :root[data-theme="dark"] .stall.locked .stall-noren i { background: #3d342d; }
         :root[data-theme="dark"] .stall.locked .stall-sign { background: rgba(0, 0, 0, .25); color: #9a8c7e; }
         :root[data-theme="dark"] .scene .act, :root[data-theme="dark"] .scene .bubble, :root[data-theme="dark"] .sheet .btn.white { background: #fff; color: #3a2a22; }
@@ -489,7 +491,11 @@
         #play .slot { border-bottom-style: dashed !important; }
         #play .field { background: var(--paper); border-color: var(--paper-line); border-bottom-width: 4px; border-radius: 10px; }
         /* 結果：一張蓋了章的收據 */
-        .sheet { --paper: #fffdf7; box-shadow: 0 -10px 30px rgba(58, 42, 34, .18); padding-top: 1.1rem; }
+        .sheet { --paper: #fffdf7; padding-top: 1.1rem; }
+        /* 收起來時鋸齒邊和陰影都不能露在畫面底下 */
+        .sheet.show { box-shadow: 0 -10px 30px rgba(58, 42, 34, .18); }
+        .sheet:not(.show) { visibility: hidden; transition: transform .25s cubic-bezier(.2, .9, .3, 1.1), visibility 0s .25s; }
+        .sheet:not(.show)::before { display: none; }
         .sheet.good, .sheet.bad { background: var(--paper); border-top: 3px dashed #d9c9ae; }
         .sheet::before { content: ''; position: absolute; left: 0; right: 0; top: -9px; height: 9px;
             background: linear-gradient(-45deg, #fffdf7 6px, transparent 0) 0 0 / 12px 9px, linear-gradient(45deg, #fffdf7 6px, transparent 0) 0 0 / 12px 9px; }
@@ -580,6 +586,9 @@
         .kana-cell.fuda b { font-size: 1.35rem; }
         .kana-cell.fuda small { color: var(--muted); }
         .kana-cell.fuda.empty { visibility: hidden; }
+        /* 很長又沒有空白的字串（長羅馬字、網址、亂打的字）要能換行，不能把版面撐寬 */
+        body { overflow-wrap: anywhere; }
+        .msg { min-width: 0; }
         /* 漢字上方的假名 */
         ruby { ruby-position: over; }
         rt { font-size: .45em; font-weight: 700; color: var(--muted); letter-spacing: 0; user-select: none; }
@@ -1282,7 +1291,7 @@ function artFail(img) {
 }
 
 function toast(msg, type = 'info', ms = 2600) {
-    const color = { info: ['var(--card)', 'var(--ink)'], good: ['#d7f2cf', 'var(--green-d)'], bad: ['#fbdcdc', 'var(--red-d)'], gold: ['#fff1c2', 'var(--gold-ink)'] }[type];
+    const color = { info: ['var(--card)', 'var(--ink)'], good: ['var(--green-t)', 'var(--green-d)'], bad: ['var(--red-t)', 'var(--red-d)'], gold: ['var(--tint-gold)', 'var(--gold-ink)'] }[type];
     const el = document.createElement('div');
     el.className = 'toast card px-4 py-3 text-sm font-black shadow-lg pointer-events-auto w-full text-center';
     el.style.background = color[0]; el.style.color = color[1];
@@ -1305,6 +1314,87 @@ function defaultState() {
         ach: [], best: { rush: 0 }, staff: {}, skills: {}, ownerLv: 1, seen: {}, hist: {}
     };
 }
+// 讀進來的存檔（含匯入與雲端還原的）一律整理成安全的型別：數值有限、id 只留英數、參照都指向存在的東西。
+// 這樣壞掉或被動過手腳的存檔，既不會讓畫面出錯，也沒辦法夾帶 HTML。
+function sanitizeState(s) {
+    const num = (v, d = 0, lo = 0, hi = Infinity) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
+    const int = (v, d = 0, lo = 0, hi = Infinity) => Math.round(num(v, d, lo, hi));
+    const sid = v => String(v == null ? '' : v).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+    const str = (v, max = 400) => (typeof v === 'string' ? v : v == null ? '' : String(v)).slice(0, max);
+    const isDate = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+    const now = Date.now(), streetIds = new Set(STREETS.map(x => x.id));
+
+    s.coins = int(s.coins); s.streak = int(s.streak); s.rate = num(s.rate, 1, .5, 1.5);
+    s.lastClean = num(s.lastClean); s.lastCollect = Math.min(now, num(s.lastCollect, now)) || now;
+    if (!isDate(s.lastActive)) s.lastActive = '';
+    s.ownerLv = int(s.ownerLv, 1, 1); s.rank = int(s.rank, 0, 0, 10);
+
+    // 店鋪
+    const usedIds = new Set(), idMap = {};
+    s.shops = s.shops.filter(x => x && typeof x === 'object').map((x, i) => {
+        let id = sid(x.id) || 's' + i; while (usedIds.has(id)) id += 'x'; usedIds.add(id); idMap[String(x.id)] = id;
+        const type = SHOP_TYPES.some(t => t.id === x.type) ? x.type : 'yatai';
+        const o = { ...x, id, type, name: [...str(x.name, 60).trim()].slice(0, 12).join('') || SHOP_TYPES.find(t => t.id === type).name,
+            xp: num(x.xp), fresh: num(x.fresh, 80, 0, 100), freshAt: Math.min(now, num(x.freshAt, now)) || now, pop: num(x.pop, 70, 0, 100), popAt: Math.min(now, num(x.popAt, now)) || now, bond: num(x.bond, 0, 0, 100) };
+        if (x.noren != null) o.noren = int(x.noren, 0, 0, 5);
+        if (x.up && typeof x.up === 'object') { o.up = {}; for (const k of ['fridge', 'sign', 'seat']) if (x.up[k] != null) o.up[k] = int(x.up[k], 0, 0, 3); } else delete o.up;
+        if (!streetIds.has(x.loc)) delete o.loc;
+        if (x.branch !== 'shinise' && x.branch !== 'trend') delete o.branch;
+        if (Array.isArray(x.goods)) o.goods = x.goods.filter(g => typeof g === 'string').slice(0, 12); else delete o.goods;
+        return o;
+    });
+    s.active = idMap[String(s.active)] || (s.shops[0] ? s.shops[0].id : null);
+    s.lots = s.lots.filter(x => x && typeof x === 'object').slice(0, 3).map((x, i) => { const need = int(x.need, 20, 1, 999); return { id: sid(x.id) || 'l' + i, need, progress: int(x.progress, 0, 0, need) }; });
+
+    // 街區進度：星數一定是五格，沒通過評鑑就不會有星級
+    const prog = {};
+    for (const id of Object.keys(s.progress)) {
+        const p = s.progress[id]; if (!streetIds.has(id) || !p || typeof p !== 'object') continue;
+        const stars = Array.from({ length: 5 }, (_, i) => int(Array.isArray(p.stars) ? p.stars[i] : 0, 0, 0, 3));
+        prog[id] = { stars, boss: p.boss === true, ...(p.boss === true && p.star === true ? { star: true } : {}) };
+    }
+    s.progress = prog;
+
+    // 商品帳：鍵就是單字本身
+    const dex = {};
+    for (const d of Object.values(s.dex)) {
+        if (!d || typeof d !== 'object' || typeof d.word !== 'string' || !d.word.trim() || d.mean == null || d.mean === '') continue;
+        const o = { ...d, word: d.word, kana: str(d.kana || d.word, 120), romaji: str(d.romaji, 200), mean: str(d.mean), example: str(d.example), trans: str(d.trans), pos: str(d.pos, 40),
+            box: int(d.box, 0, 0, 5), correct: int(d.correct), wrong: int(d.wrong), due: isDate(d.due) ? d.due : dateStr(), needFix: d.needFix === true,
+            distractors: (Array.isArray(d.distractors) ? d.distractors : []).map(x => str(x, 200)).filter(Boolean).slice(0, 3) };
+        if (d.notes != null) o.notes = str(d.notes);
+        if (!streetIds.has(d.street)) delete o.street;
+        if (!isDate(d.caught)) delete o.caught;
+        const strArr = a => Array.isArray(a) && a.length >= 3 && a.length <= 7 && a.every(x => typeof x === 'string' && x);
+        if (!strArr(d.chunks)) { delete o.chunks; delete o.chunkRomaji; } else if (!strArr(d.chunkRomaji) || d.chunkRomaji.length !== d.chunks.length) delete o.chunkRomaji;
+        for (const k of ['exampleRuby', 'exampleRomaji']) if (d[k] != null && typeof d[k] !== 'string') delete o[k];
+        dex[o.word] = o;
+    }
+    s.dex = dex;
+
+    // 店員：只能是通過評鑑的街、派到存在的店，一間店一位
+    const staff = {}, staffed = new Set();
+    for (const [k, v] of Object.entries(s.staff && typeof s.staff === 'object' ? s.staff : {})) {
+        const shop = idMap[String(v)];
+        if (streetIds.has(k) && shop && !staffed.has(shop) && s.progress[k] && s.progress[k].boss) { staff[k] = shop; staffed.add(shop); }
+    }
+    s.staff = staff;
+
+    const supplies = {}; for (const x of SUPPLIES) if (s.supplies[x.id] != null) supplies[x.id] = int(s.supplies[x.id]); s.supplies = supplies;
+    s.bgs = [...new Set(['sunny', ...s.bgs.filter(b => BGS.some(x => x.id === b))])]; if (!s.bgs.includes(s.bg)) s.bg = 'sunny';
+    for (const k of Object.keys(s.totals)) s.totals[k] = int(s.totals[k]);
+    for (const k of ['new', 'correct', 'chat']) s.daily[k] = int(s.daily[k]);
+    s.daily.date = isDate(s.daily.date) ? s.daily.date : ''; s.daily.claimed = (Array.isArray(s.daily.claimed) ? s.daily.claimed : []).filter(x => typeof x === 'string');
+    if (s.weekly && typeof s.weekly === 'object' && isDate(s.weekly.id)) { for (const k of ['new', 'correct', 'orders', 'review']) s.weekly[k] = int(s.weekly[k]); s.weekly.claimed = (Array.isArray(s.weekly.claimed) ? s.weekly.claimed : []).filter(x => typeof x === 'string'); } else delete s.weekly;
+    s.best = { rush: int(s.best && s.best.rush) };
+    s.ach = [...new Set(s.ach.filter(a => ACHIEVEMENTS.some(x => x.id === a)))];
+    s.legacy = s.legacy.filter(x => typeof x === 'string').slice(-400); s.grammarSeen = s.grammarSeen.filter(x => typeof x === 'string').slice(-60);
+    const skills = {}; for (const [k, v] of Object.entries(s.skills && typeof s.skills === 'object' ? s.skills : {})) if (/^[a-z]{2,12}$/.test(k)) skills[k] = int(v, 0, 0, 3); s.skills = skills;
+    const hist = {}; for (const [k, v] of Object.entries(s.hist && typeof s.hist === 'object' ? s.hist : {})) if (isDate(k) && v && typeof v === 'object') hist[k] = { c: int(v.c), n: int(v.n) }; s.hist = hist;
+    if (s.seen && typeof s.seen === 'object') { const seen = {}; for (const k of Object.keys(s.seen)) if (/^[a-z]{2,12}$/.test(k) && s.seen[k]) seen[k] = 1; s.seen = seen; }
+    for (const k of ['theme', 'romaji', 'style', 'level']) if (s[k] != null && typeof s[k] !== 'string') delete s[k];
+    return s;
+}
 function loadState() {
     const d = defaultState();
     const raw = safeParse(safeGet(STORE_KEY));
@@ -1324,6 +1414,7 @@ function loadState() {
         if (!s.skills || typeof s.skills !== 'object' || Array.isArray(s.skills)) s.skills = {};
         if (!raw.seen || typeof raw.seen !== 'object') s.seen = null;   // 舊存檔：交給 checkUnlocks 一次補記
         if (!s.hist || typeof s.hist !== 'object') s.hist = {};
+        sanitizeState(s);
         return s;
     }
     // 第一次開啟：把舊版 LinguaMax 的進度帶過來（舊資料保留不刪）
@@ -1470,6 +1561,7 @@ function hintBtnHTML() {
 function useHint() {
     const p = G.play; if (!p || p.locked || !(p.hints > 0)) return;
     const ch = p.queue[p.pos];
+    if (!ch || !Array.isArray(ch.options)) return;
     const wrong = ch.options.map((o, i) => [o, i]).filter(([o]) => !o.ok && !o.cut);
     if (wrong.length < 2) return;
     const [o, i] = pick(wrong);
@@ -1942,7 +2034,7 @@ async function claudeRequest(body, useFallback = true) {
         payload.fallbacks = 'default';
     }
     let res;
-    try { res = await fetch(CLAUDE_API_URL, { method: 'POST', headers, body: JSON.stringify(payload) }); }
+    try { res = await fetch(CLAUDE_API_URL, { method: 'POST', headers, body: JSON.stringify(payload), signal: AbortSignal.timeout ? AbortSignal.timeout(120000) : undefined }); }
     catch { throw new ClaudeError('連不上 Claude API，請檢查網路。', 0, true); }
     if (!res.ok) {
         let msg = '';
@@ -2365,7 +2457,7 @@ function renderMap() {
     <div class="card p-4 anim-in" style="background:color-mix(in srgb, ${r.c} 13%, var(--card));border-color:${r.c}55">
         <div class="flex items-center gap-3">
             <div class="text-4xl">${r.emoji}</div>
-            <div class="flex-1"><div class="text-xs font-black" style="color:${r.cd}">第 ${ri + 1} 街</div><div class="text-xl font-black">${r.name}</div><div class="text-xs" style="color:var(--muted)">${LEVELS[S.level].label}${S.style !== 'general' ? '・' + styleOf().label : ''} · 評論家：${r.criticName}</div></div>
+            <div class="flex-1"><div class="text-xs font-black" style="color:color-mix(in srgb, ${r.c} 62%, var(--ink))">第 ${ri + 1} 街</div><div class="text-xl font-black">${r.name}</div><div class="text-xs" style="color:var(--muted)">${LEVELS[S.level].label}${S.style !== 'general' ? '・' + styleOf().label : ''} · 評論家：${r.criticName}</div></div>
             <div class="text-right"><div class="font-black">⭐ ${totalStars}/${STAGES_PER_STREET * 3}</div><div class="text-xs" style="color:var(--muted)">📒 ${streetWords(r.id).length} 個</div></div>
         </div>
     </div>
@@ -2395,6 +2487,7 @@ function selectStreet(i) {
 // ============================================================
 function openPlay() { backfillRomaji(); backfillRuby(); $('play').classList.remove('hidden'); document.body.style.overflow = 'hidden'; }
 function closePlay() {
+    stopListen();
     const p = G.play;
     if (p?.timer) clearInterval(p.timer);
     G.play = null;
@@ -2482,6 +2575,7 @@ function rebuild(ch) { return ch.w && !ch.fixed ? { ...makeChallenge(ch.w, ch.ty
 // ---------- 顯示題目 ----------
 function renderChallenge() {
     const p = G.play, ch = p.queue[p.pos];
+    p.started = true;
     p.locked = false; hideSheet(); renderHead();
     const big = ch.audioOnly
         ? `<button class="btn blue text-3xl" style="width:96px;height:96px;border-radius:28px" onclick="replayAudio()" aria-label="再聽一次">🔊</button><div class="mt-3"><button class="btn white sm" onclick="replayAudio(true)">🐢 慢速</button></div>`
@@ -2502,8 +2596,8 @@ function renderChallenge() {
         ${p.mode === 'critic' ? `<div class="incense mb-3"><i id="q-timer" style="width:100%"></i></div>` : ''}
         <div class="q-title">${ch.retry ? '🔁 再試一次・' : ''}${esc(ch.title)}</div>
         <div class="q-tag mb-4">${big}</div>${inner}</div>`;
-    $('play-foot').innerHTML = ch.kind === 'build' ? `<button id="confirm-btn" class="btn w-full text-lg" disabled onclick="submitBuild()">確認</button>`
-        : ch.kind === 'type' ? `<button class="btn w-full text-lg" onclick="submitType()">確認</button>` : ch.kind === 'speak' ? `<button class="btn white w-full" onclick="skipSpeak()">現在不方便出聲，換一題</button>` : hintBtnHTML();
+    $('play-foot').innerHTML = ch.kind === 'build' ? `<button id="confirm-btn" class="btn w-full text-lg" disabled data-primary onclick="submitBuild()">確認</button>`
+        : ch.kind === 'type' ? `<button class="btn w-full text-lg" data-primary onclick="submitType()">確認</button>` : ch.kind === 'speak' ? `<button class="btn white w-full" onclick="skipSpeak()">現在不方便出聲，換一題</button>` : hintBtnHTML();
     if (ch.kind === 'build') renderBuild();
     if (ch.kind === 'type') setTimeout(() => $('type-in')?.focus(), 80);
     if (ch.audio && (ch.audioOnly || p.mode !== 'rush')) setTimeout(() => { if (G.play === p && p.queue[p.pos] === ch) speak(ch.audio); }, 250);
@@ -2529,7 +2623,7 @@ function submitType() {
     $('type-in').disabled = true; resolve(ok);
 }
 function answerOption(i) {
-    const p = G.play; if (!p || p.locked) return;
+    const p = G.play; if (!p || p.locked || !p.started) return;
     const ch = p.queue[p.pos], o = ch?.options?.[i]; if (!o || o.cut) return;
     document.querySelectorAll('#play-body .opt').forEach((b, j) => { b.disabled = true; if (ch.options[j].ok) b.classList.add('ok'); else if (j === i) b.classList.add('bad'); });
     resolve(o.ok);
@@ -2576,6 +2670,7 @@ function resolve(ok) {
     const p = G.play, ch = p.queue[p.pos];
     if (p.locked) return;
     p.locked = true;
+    stopListen();
     ch.result = ok;
     if (p.timer && p.mode !== 'rush') { clearInterval(p.timer); p.timer = null; }
     S.totals.answered++; markActive(); ensureDaily();
@@ -2592,9 +2687,12 @@ function resolve(ok) {
         playSound('bad'); buzz(60);
     }
     const d = ch.w && S.dex[ch.w.word];
-    if (d && p.mode !== 'kana') {
-        if (ok) { if (p.mode === 'review' && !ch.retry) { srsCorrect(d); d.needFix = false; } else d.correct = (d.correct || 0) + 1; }
-        else srsWrong(d);
+    if (d && p.mode !== 'kana' && p.mode !== 'rush') {
+        if (ok) {
+            // 只有真的到期的單字才往後排；還沒到期就拿來練習，只算一次答對
+            if (p.mode === 'review' && !ch.retry && d.due && d.due <= dateStr()) { srsCorrect(d); d.needFix = false; p.dueOk = (p.dueOk || 0) + 1; }
+            else { d.correct = (d.correct || 0) + 1; if (p.mode === 'review' && !ch.retry) d.needFix = false; }
+        } else srsWrong(d);
     }
     save();
     if (p.mode === 'rush') { setTimeout(() => { if (G.play === p && !p.done) nextRush(); }, ok ? 220 : 650); return; }
@@ -2650,7 +2748,7 @@ function renderIntro() {
         <div class="flex-1 text-center font-black">📦 新商品到貨 ${p.intro + 1}/${p.words.length}</div><span style="width:1.5rem"></span>`;
     $('play-body').innerHTML = `<div class="anim-in pt-3">
         <div class="q-tag" style="padding:1.75rem 1.25rem 1.5rem">
-            <div class="text-xs font-black mb-2" style="color:${p.street.cd}">${p.street.emoji} ${p.street.name}・${'⭐'.repeat(w.rarity)}</div>
+            <div class="text-xs font-black mb-2" style="color:color-mix(in srgb, ${p.street.c} 62%, var(--ink))">${p.street.emoji} ${p.street.name}・${'⭐'.repeat(w.rarity)}</div>
             <div class="jp text-5xl font-black" style="word-break:break-word;line-height:1.75">${wordRuby(w.word, w.kana)}</div>
             <div class="text-sm mt-1" style="color:var(--muted)">${esc(w.romaji)}${w.pos ? ` ・ ${esc(w.pos)}` : ''}</div>
             <div class="text-2xl font-black mt-3">${esc(w.mean)}</div>
@@ -2661,7 +2759,7 @@ function renderIntro() {
             <div class="jp font-black" style="line-height:1.9">${exHTML(w)}</div>${exRomajiHTML(w)}<div class="text-sm mt-1" style="color:var(--muted)">${esc(w.trans || '')}</div></button>` : ''}
         ${w.notes ? `<div class="card p-3 mt-3 text-sm" style="background:var(--tint-note);border-color:var(--note-line)">💡 ${esc(w.notes)}</div>` : ''}
     </div>`;
-    $('play-foot').innerHTML = `<div class="flex gap-2">${p.intro ? `<button class="btn white" onclick="G.play.intro--; renderIntro()">←</button>` : ''}<button class="btn flex-1 text-lg" onclick="nextIntro()">${last ? '開始上架測驗 →' : '下一件 →'}</button></div>`;
+    $('play-foot').innerHTML = `<div class="flex gap-2">${p.intro ? `<button class="btn white" onclick="G.play.intro--; renderIntro()">←</button>` : ''}<button class="btn flex-1 text-lg" data-primary onclick="nextIntro()">${last ? '開始上架測驗 →' : '下一件 →'}</button></div>`;
     setTimeout(() => { if (G.play === p && p.words[p.intro] === w && !p.queue.length) speak(w.word); }, 250);
 }
 function nextIntro() {
@@ -2711,7 +2809,7 @@ function startCritic(id, hard = false) {
     G.play.queue = shuffle(words).slice(0, 10).map(w => withSay(makeChallenge(w, pickType(w), pool)));
     openPlay();
     $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="closePlay()" aria-label="離開">✕</button>`;
-    $('play-foot').innerHTML = `<button class="btn w-full text-lg red" onclick="renderChallenge()">接受評鑑！</button>`;
+    $('play-foot').innerHTML = `<button class="btn w-full text-lg red" data-primary onclick="renderChallenge()">接受評鑑！</button>`;
     $('play-body').innerHTML = `<div class="text-center pt-16 anim-in"><div class="reveal">${artHTML('critic_' + id, street.critic, 170)}</div>
         <div class="text-2xl font-black mt-4">${hard ? '🌟 星級評鑑：' : ''}${street.criticName}來訪！</div>
         <p class="mt-2" style="color:var(--muted)">共 ${G.play.queue.length} 題，每題 ${(hasPerk('ekiben') ? 20 : 15) + (hard ? 10 : 0)} 秒，答錯 ${G.play.maxHearts} 次就會被打低分。${hard ? '這次沒有選項，全部要自己寫出來。' : ''}</p></div>`;
@@ -2761,7 +2859,7 @@ async function startGrammar(i) {
         $('play-body').innerHTML = `<div class="anim-in pt-3">
             <div class="card p-5"><div class="text-xs font-black" style="color:var(--muted)">${esc(topic.label)}</div><div class="jp text-2xl font-black mt-1">${esc(data.concept || topic.label)}</div><p class="mt-3 leading-relaxed">${esc(data.explanation || '')}</p></div>
             ${ex.map((e, j) => `<button class="card p-4 mt-3 w-full text-left" onclick="speak(G.lessonEx[${j}].ja)"><div class="jp font-black">🔊 ${esc(e.ja)}</div>${e.kana ? `<div class="jp text-sm" style="color:var(--muted)">${esc(e.kana)}</div>` : ''}<div class="text-sm mt-1">${esc(e.zh || '')}</div></button>`).join('')}</div>`;
-        $('play-foot').innerHTML = `<button class="btn w-full text-lg" onclick="renderChallenge()">開始練習 →</button>`;
+        $('play-foot').innerHTML = `<button class="btn w-full text-lg" data-primary onclick="renderChallenge()">開始練習 →</button>`;
     } catch (e) {
         if (G.play !== p) return;
         closePlay(); toast(e.message || '載入失敗，再試一次。', 'bad', 4000);
@@ -2948,7 +3046,7 @@ function endMatch() {
 // ---------- 補齊已學單字的句子拼音 ----------
 async function backfillRomaji() {
     if (G.backfilling || !showRomaji() || !apiKey || navigator.onLine === false) return;
-    const list = Object.values(S.dex).filter(d => Array.isArray(d.chunks) && d.chunks.length >= 3 && !(Array.isArray(d.chunkRomaji) && d.chunkRomaji.length === d.chunks.length)).slice(0, 30);
+    const list = Object.values(S.dex).filter(d => Array.isArray(d.chunks) && d.chunks.length >= 3 && !d.romajiTried && !(Array.isArray(d.chunkRomaji) && d.chunkRomaji.length === d.chunks.length)).slice(0, 30);
     if (!list.length) return;
     G.backfilling = true;
     try {
@@ -2964,7 +3062,8 @@ JSON shape: {"items":[{"id":0,"romaji":["onamae wa","nan","desu ka."]}]}`);
             if (!d.exampleRomaji) d.exampleRomaji = d.chunkRomaji.join(' ');
             n++;
         }
-        if (n) save();
+        list.forEach(d => { if (!(Array.isArray(d.chunkRomaji) && d.chunkRomaji.length === d.chunks.length)) d.romajiTried = true; });
+        save();
         const p = G.play, c = p && p.queue && p.queue[p.pos];
         if (n && c && c.type === 'sentence' && !p.locked && $('slots')) renderBuild();
     } catch {}
@@ -3038,10 +3137,10 @@ const GH_TOKEN = 'gh_sync_token', GH_GIST = 'gh_sync_gist', GH_AT = 'gh_sync_at'
 const ghToken = () => safeGet(GH_TOKEN) || '';
 async function ghFetch(path, opts = {}) {
     let res;
-    try { res = await fetch('https://api.github.com' + path, { ...opts, headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + ghToken(), ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } }); }
+    try { res = await fetch('https://api.github.com' + path, { ...opts, cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined, headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + ghToken(), ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } }); }
     catch { throw new Error('連不上 GitHub，請檢查網路。'); }
     if (res.status === 401) throw new Error('GitHub Token 無效或已過期，請重新設定。');
-    if (res.status === 403 || res.status === 404) throw new Error(res.status === 404 ? '找不到備份（可能已被刪除）。' : '這個 Token 沒有 Gist 的權限。');
+    if (res.status === 403 || res.status === 404) throw new Error(res.status === 404 ? '找不到備份（可能已被刪除）。' : '這個 Token 沒有 Gist 的權限，或是 GitHub 暫時限制了請求，稍後再試。');
     if (!res.ok) throw new Error(`GitHub 回應錯誤（${res.status}）。`);
     return res.json();
 }
@@ -3065,7 +3164,10 @@ async function cloudUpload(silent = false) {
         if (!id) { const g = await ghFetch('/gists', { method: 'POST', body }); safeSet(GH_GIST, g.id); }
         safeSet(GH_AT, String(Date.now()));
         if (!silent) { toast('☁️ 已上傳備份', 'good'); if (G.tab === 'me') renderMe(); }
-    } catch (e) { if (!silent) toast(e.message, 'bad', 4500); }
+    } catch (e) {
+        if (!silent) toast(e.message, 'bad', 4500);
+        else safeSet(GH_AT, String(Date.now()));   // 自動上傳失敗也記下時間，十分鐘後才再試，不會每次存檔都重打
+    }
     G.cloudBusy = false;
 }
 async function cloudDownload() {
@@ -3076,13 +3178,13 @@ async function cloudDownload() {
         const g = await ghFetch('/gists/' + id);
         const f = g.files && g.files[GH_FILE];
         if (!f) return toast('備份檔不存在。', 'bad');
-        const text = f.truncated ? await (await fetch(f.raw_url)).text() : f.content;
+        const text = f.truncated ? await (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content;
         const d = safeParse(text);
         if (!d || !Array.isArray(d.shops) || !d.dex) return toast('備份內容無法辨識。', 'bad');
         G.cloudData = d;
         showModal(`<div class="text-center"><div class="text-6xl">☁️</div><h3 class="text-xl font-black mt-2">要用雲端備份蓋掉這台裝置的進度嗎？</h3>
             <div class="grid grid-cols-2 gap-2 mt-3 text-sm">
-                <div class="card p-2"><div class="text-xs" style="color:var(--muted)">雲端備份</div><div class="font-black">${d.shops.length} 間店・${Object.keys(d.dex).length} 個單字</div><div class="text-xs" style="color:var(--muted)">💴 ${d.coins || 0}<br>${d.savedAt ? esc(new Date(d.savedAt).toLocaleString()) : ''}</div></div>
+                <div class="card p-2"><div class="text-xs" style="color:var(--muted)">雲端備份</div><div class="font-black">${d.shops.length} 間店・${Object.keys(d.dex).length} 個單字</div><div class="text-xs" style="color:var(--muted)">💴 ${Math.round(Number(d.coins)) || 0}<br>${d.savedAt ? esc(new Date(d.savedAt).toLocaleString()) : ''}</div></div>
                 <div class="card p-2"><div class="text-xs" style="color:var(--muted)">這台裝置</div><div class="font-black">${S.shops.length} 間店・${dexCount()} 個單字</div><div class="text-xs" style="color:var(--muted)">💴 ${S.coins}</div></div>
             </div>
             <p class="text-xs mt-2" style="color:var(--muted)">這台裝置目前的進度會被取代，無法復原。</p>
@@ -3177,7 +3279,7 @@ function checkLogin() {
     ensureDaily();
     if (S.daily.login || !S.shops.length) return;
     S.daily.login = true;
-    const day = (S.lastActive === yesterday() ? S.streak : 0) + 1;
+    const day = S.lastActive === dateStr() ? Math.max(1, S.streak) : (S.lastActive === yesterday() ? S.streak : 0) + 1;
     const coins = 50 + Math.min(day, 7) * 20;
     S.coins += coins; S.supplies.rice = (S.supplies.rice || 0) + 1;
     save();
@@ -3195,7 +3297,7 @@ function showResult({ icon, title, stars, lines, again }) {
         <h3 class="text-2xl font-black mt-2">${title}</h3>
         ${stars != null ? `<div class="text-4xl mt-2">${[0, 1, 2].map(i => `<span class="star-in" style="animation-delay:${i * .15}s;${i < stars ? '' : 'filter:grayscale(1);opacity:.3'}">⭐</span>`).join('')}</div>` : ''}
         <div class="mt-3 space-y-1 font-black">${lines.map(l => `<div>${l}</div>`).join('')}</div>
-        <div class="grid ${again ? 'grid-cols-2' : ''} gap-2 mt-5">${again ? `<button class="btn white" onclick="closeModal(); ${again}">再來一次</button>` : ''}<button class="btn" onclick="closeModal()">好</button></div>
+        <div class="grid ${again ? 'grid-cols-2' : ''} gap-2 mt-5">${again ? `<button class="btn white" onclick="G.modalQueue.push(() => { ${again}; }); closeModal()">再來一次</button>` : ''}<button class="btn" onclick="closeModal()">好</button></div>
     </div>`, { sticky: true });
     const p = G.play; if (p) p.done = true;
     $('play').classList.add('hidden'); hideSheet(); document.body.style.overflow = '';
@@ -3246,7 +3348,7 @@ function finishRun() {
     const n = p.first;
     if (p.mode === 'review') {
         const coins = n * 10 * (hasPerk('sushi') ? 2 : 1) * (topicIs('rain') ? 2 : 1), xp = gainXp(s, n * 2 * (1 + sk('memory') * .1));
-        S.coins += coins; setFresh(s, freshness(s) + n * 3); wk().review += n;
+        S.coins += coins; setFresh(s, freshness(s) + n * 3); wk().review += p.dueOk || 0;
         save(); playSound('win');
         return showResult({ icon: '📚', title: '盤點完成！', lines: [`第一次就答對 ${n}/${p.queue.filter(c => !c.retry).length} 題`, `💴 +${coins}・⭐ 評價 +${xp}`, `🍙 新鮮度 +${n * 3}`] });
     }
@@ -3435,6 +3537,7 @@ function renderKanaChart() {
 // ============================================================
 function renderChat() {
     const c = G.chat;
+    const oldIn = $('chat-in'), typed = oldIn ? oldIn.value : '', hadFocus = !!oldIn && document.activeElement === oldIn;
     if (!c) {
         $('tab-chat').innerHTML = `<div class="card p-4 mt-1 anim-in" style="background:var(--indigo-t);border-color:var(--indigo-line)"><div class="font-black text-lg">💬 街角會話</div>
             <div class="text-sm mt-1" style="color:var(--muted)">選一個情境，跟店員或朋友用日文聊。打日文會拿到評分與日圓；不會說就直接打中文，對方會教你怎麼說。</div></div>
@@ -3450,6 +3553,10 @@ function renderChat() {
             <button id="mic-btn" class="btn white sm" onclick="chatMic()" aria-label="語音輸入">🎤</button>
             <button class="btn sm" onclick="sendChat()" ${c.busy ? 'disabled' : ''}>送出</button>
         </div></div>`;
+    const newIn = $('chat-in');
+    if (newIn && typed) newIn.value = typed;
+    if (G.tab !== 'chat') return;
+    if (newIn && hadFocus) { newIn.focus(); try { newIn.setSelectionRange(typed.length, typed.length); } catch {} }
     window.scrollTo({ top: document.body.scrollHeight });
 }
 function chatMsgHTML(m, i) {
@@ -3470,12 +3577,17 @@ function startChat(i) {
     const sc = CHAT_SCENARIOS[i];
     const g = CHAT_GREETINGS[sc.value] || { greeting: 'こんにちは！今日はどうされましたか？', chinese: '你好！今天有什麼事嗎？' };
     G.chat = { sc, system: chatSystem(sc, g.greeting), history: [], msgs: [{ role: 'ai', text: g.greeting, chinese: g.chinese }], busy: false };
-    renderChat(); speak(g.greeting); loadMission(G.chat);
+    renderChat(); if (G.tab === 'chat') speak(g.greeting); loadMission(G.chat);
 }
 function endChat() { stopListen(); G.chat = null; renderChat(); window.scrollTo({ top: 0 }); }
 function chatMic() {
     listen(text => { const el = $('chat-in'); if (el) { el.value = text; sendChat(); } },
         on => { const b = $('mic-btn'); if (b) { b.classList.toggle('red', on); b.classList.toggle('white', !on); } });
+}
+function chatTeaching(t) {
+    if (!t || typeof t !== 'object' || !Array.isArray(t.expressions)) return null;
+    const expressions = t.expressions.filter(e => e && typeof e.japanese === 'string' && e.japanese).map(e => ({ japanese: e.japanese, kana: String(e.kana || ''), romaji: String(e.romaji || ''), note: String(e.note || '') }));
+    return expressions.length ? { meaning: String(t.meaning || ''), expressions, tip: String(t.tip || '') } : null;
 }
 async function sendChat() {
     const c = G.chat, el = $('chat-in'); if (!c || c.busy || !el) return;
@@ -3485,13 +3597,13 @@ async function sendChat() {
     const isJa = hasKana(text) || !hasCJK(text);
     const me = { role: 'me', text };
     c.msgs.push(me); c.history.push({ role: 'user', content: `[${isJa ? 'JAPANESE' : 'CHINESE'}] ${text}` });
-    c.busy = true; renderChat();
+    c.busy = true; el.value = ''; renderChat();
     try {
         const { text: raw, content } = await callClaude({ system: c.system + missionLine(c), messages: c.history, maxTokens: 8000 });
         if (G.chat !== c) return;
         let d; try { d = parseJSON(raw); } catch { d = { reply: raw, chinese: '' }; }
-        // 回傳的完整 content（含 thinking 區塊）原樣放回對話紀錄
-        c.history.push({ role: 'assistant', content });
+        // 歷史只放回文字。thinking 區塊的簽章綁定它之前的整段對話，裁切歷史後就會失效，所以整段都不帶
+        c.history.push({ role: 'assistant', content: raw });
         while (c.history.length > 24) c.history.splice(0, 2);
         if (isJa && Number.isFinite(d.score)) {
             const s = activeShop();
@@ -3501,9 +3613,9 @@ async function sendChat() {
             addBond(s, 2); gainXp(s, 3); setPop(s, popularity(s) + 3);
             playSound(me.score >= 60 ? 'coin' : 'tap');
         }
-        c.msgs.push({ role: 'ai', text: String(d.reply || ''), kana: d.kana || '', ruby: validRuby(d.ruby, d.reply) ? d.ruby : '', romaji: d.romaji || '', chinese: d.chinese || '', teaching: d.teaching && Array.isArray(d.teaching.expressions) ? d.teaching : null });
+        c.msgs.push({ role: 'ai', text: String(d.reply || ''), kana: d.kana || '', ruby: validRuby(d.ruby, d.reply) ? d.ruby : '', romaji: d.romaji || '', chinese: d.chinese || '', teaching: chatTeaching(d.teaching) });
         applyMission(c, d);
-        c.busy = false; save(); renderChat(); speak(d.reply);
+        c.busy = false; save(); renderChat(); if (G.tab === 'chat' && !G.play) speak(d.reply);
     } catch (e) {
         if (G.chat !== c) return;
         c.busy = false; c.msgs.pop(); c.history.pop();
@@ -3767,19 +3879,30 @@ function finishWelcome() {
 }
 
 document.addEventListener('keydown', e => {
-    const p = G.play; if (!p || p.loading || G.modalOpen || G.tour) return;
+    const p = G.play; if (!p || p.loading || G.modalOpen || G.tour || e.repeat) return;
     const typing = e.target?.tagName === 'INPUT';
     if (e.key === 'Enter') {
-        if ($('sheet').classList.contains('show')) { e.preventDefault(); nextChallenge(); }
-        else if (!typing) { if (p.queue[p.pos]?.kind === 'speak') { e.preventDefault(); startSpeak(); return; } const b = $('play-foot').querySelector('button:not(:disabled)'); if (b) { e.preventDefault(); b.click(); } }
+        if ($('sheet').classList.contains('show')) { e.preventDefault(); nextChallenge(); return; }
+        if (typing) return;
+        if (p.started && p.queue[p.pos]?.kind === 'speak' && !p.locked) { e.preventDefault(); startSpeak(); return; }
+        // 只按這個畫面的主要按鈕（下一件、確認、開始），不會誤按返回或提示
+        const b = $('play-foot').querySelector('button[data-primary]:not(:disabled)');
+        if (b) { e.preventDefault(); b.click(); }
         return;
     }
-    if (typing) return;
+    // 題目真的顯示出來之後才接受作答與重播
+    if (typing || !p.started) return;
     if (/^[1-4]$/.test(e.key) && !p.locked) answerOption(Number(e.key) - 1);
     else if (e.key === ' ') { e.preventDefault(); replayAudio(); }
     else if (e.key.toLowerCase() === 's') replayAudio(true);
 });
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(t.dataset.tab)));
+// App 常駐背景、隔天才回到前景時不會重新載入：這時也要換日並發開店獎勵
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !S.shops.length || S.daily.date === dateStr()) return;
+    ensureDaily(); checkLogin();
+    if (!G.play && !G.tour) render();
+});
 // 新鮮度與人氣會隨時間下降：停在首頁時每分鐘更新一次
 setInterval(() => { if (G.tab === 'home' && !G.play && !G.modalOpen && document.visibilityState === 'visible') renderHomeStats(); }, 60000);
 
@@ -3805,7 +3928,7 @@ if (S.shops.length) navigator.storage?.persist?.().catch(() => {});
     if (go) {
         try { history.replaceState(null, '', location.pathname); } catch {}
         const run = { review: () => startReview(dueWords().length ? 'due' : undefined), order: () => startOrder(), kana: () => openKana() }[go];
-        if (run && S.shops.length) setTimeout(() => { if (!G.play && !G.tour) { if (G.modalOpen) closeModal(); run(); } }, 400);
+        if (run && S.shops.length) setTimeout(() => { if (!G.play && !G.tour) { G.modalQueue.push(run); if (G.modalOpen) closeModal(); else flushModals(); } }, 400);
     }
 }
 </script>

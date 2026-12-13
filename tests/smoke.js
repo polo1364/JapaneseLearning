@@ -18,6 +18,8 @@ function boot(storage = {}) {
             w.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
             w.scrollTo = () => {};
             w.confirm = () => true;
+            // 可以快轉的時鐘：__advance(毫秒)
+            w.eval('(function () { const R = Date; let off = 0; class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } } window.Date = D; window.__advance = ms => { off += ms; }; })();');
             for (const [k, v] of Object.entries(storage)) w.localStorage.setItem(k, v);
         }
     });
@@ -280,6 +282,74 @@ const AUTOPLAY = `(function autoplay(wrongFirst) {
     check('會話任務：載入三個目標並寫進提示', mission.loaded && mission.inPrompt);
     check('會話任務：逐步達成並發獎勵', mission.first === 1 && mission.all && mission.missions === 1 && mission.gained >= 540, JSON.stringify(mission));
     close();
+
+    // ---------- 18. 時間：連續天數、跨日跨週、數值下降、離線營業額 ----------
+    ({ w, run, close } = boot());
+    run(`finishWelcome(); if (G.tour) endTour(false);`);
+    await sleep(30);
+    run(`while (G.modalOpen) closeModal(); cleanWords(${WORDS}).forEach(w => { S.dex[w.word] = { ...w, street: 'aisatsu', box: 1, correct: 1, wrong: 0, due: addDays(0) }; }); window.__DAY = 864e5;`);
+    const one = `(function () { startReview('due'); const p = G.play; if (!p) return false; p.queue = [withSay(makeChallenge(p.queue[0].w, 'mean', p.pool))]; renderChallenge(); answerOption(p.queue[0].options.findIndex(o => o.ok)); nextChallenge(); while (G.modalOpen) closeModal(); return true; })()`;
+    run(one);
+    check('今天第一次答題：連續 1 天', run(`S.streak === 1 && S.lastActive === dateStr()`));
+    run(`__advance(__DAY); ensureDaily(); Object.values(S.dex).forEach(d => d.due = addDays(0));`); run(one);
+    check('隔天再答：連續 2 天', run(`S.streak === 2`));
+    check('跨日後每日任務歸零重算', run(`S.daily.date === dateStr() && S.daily.correct === 1`));
+    run(`__advance(3 * __DAY); ensureDaily();`);
+    check('中斷三天：連續天數歸零', run(`S.streak === 0`));
+    run(`Object.values(S.dex).forEach(d => d.due = addDays(0));`); run(one);
+    check('中斷後再答：從 1 天重新算', run(`S.streak === 1`));
+    check('到期的單字答對：熟練度 +1，下次複習排到之後', run(`Object.values(S.dex).some(d => d.box >= 2 && d.due === addDays(SRS_DAYS[d.box]))`));
+    check('新鮮度每小時 -2、人氣每小時 -3', run(`(function () { const s = S.shops[0]; setFresh(s, 80); setPop(s, 70); __advance(10 * 3.6e6); return freshness(s) === 60 && popularity(s) === 40; })()`), String(run(`freshness(S.shops[0]) + '/' + popularity(S.shops[0])`)));
+    check('離開很久：新鮮度與人氣不會低於 0', run(`(function () { __advance(30 * __DAY); const s = S.shops[0]; return freshness(s) === 0 && popularity(s) === 0; })()`));
+    check('離線營業額最多累積 8 小時', run(`(function () { const s = S.shops[0]; setFresh(s, 100); setPop(s, 100); S.lastCollect = Date.now() - 3 * 3.6e6; const a = pendingIncome(); S.lastCollect = Date.now() - 8 * 3.6e6; const b = pendingIncome(); S.lastCollect = Date.now() - 50 * 3.6e6; const c = pendingIncome(); return a > 0 && b > a && b === c; })()`));
+    check('本週目標跨週重置', run(`(function () { wk().correct = 99; const id = wk().id; __advance(8 * __DAY); const w2 = wk(); return w2.id !== id && w2.correct === 0; })()`));
+    check('每日開店獎勵一天只發一次', run(`(function () { ensureDaily(); S.daily.login = false; const c = S.coins; checkLogin(); const a = S.coins - c; checkLogin(); return a >= 70 && S.coins - c === a; })()`));
+    await sleep(20); run(`while (G.modalOpen) closeModal();`);
+    check('今天已答過題再重開：開店獎勵沿用目前的連續天數', run(`(function () { S.lastActive = dateStr(); S.streak = 5; S.daily.login = false; S.ach = ACHIEVEMENTS.map(a => a.id); const c = S.coins; checkLogin(); return S.coins - c === 50 + 5 * 20; })()`));
+    await sleep(20); run(`while (G.modalOpen) closeModal();`);
+    check('App 在背景過夜後回到前景：自動換日並發獎勵', run(`(function () { S.daily.login = true; const c = S.coins; __advance(__DAY); Object.defineProperty(document, 'visibilityState', { get: () => 'visible', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); return S.daily.date === dateStr() && S.coins > c; })()`));
+    await sleep(20); run(`while (G.modalOpen) closeModal();`);
+
+    // ---------- 19. 這一輪找到並修好的問題（回歸測試） ----------
+    check('還沒到期的單字拿來練習：不會把複習往後推', run(`(function () { Object.values(S.dex).forEach(d => { d.box = 2; d.due = addDays(5); }); startReview(); const p = G.play; p.queue = [withSay(makeChallenge(p.queue[0].w, 'mean', p.pool))]; const d = S.dex[p.queue[0].w.word]; renderChallenge(); answerOption(p.queue[0].options.findIndex(o => o.ok)); nextChallenge(); while (G.modalOpen) closeModal(); return d.box === 2 && d.due === addDays(5); })()`));
+    check('叫賣答錯不會重置熟練度', run(`(function () { Object.values(S.dex).forEach(d => d.box = 4); startRush(); const p = G.play, ch = p.queue[0], d = ch.w && S.dex[ch.w.word]; answerOption(ch.options.findIndex(o => !o.ok)); endRush(); while (G.modalOpen) closeModal(); return !d || d.box === 4; })()`));
+    check('評鑑開場畫面按數字鍵不會盲答', run(`(function () { S.progress.aisatsu = { stars: [3, 3, 3, 3, 3], boss: false }; startCritic('aisatsu'); const p = G.play, h = p.hearts; document.dispatchEvent(new KeyboardEvent('keydown', { key: '1' })); const ok = !p.locked && p.hearts === h && p.pos === 0; closePlay(); return ok; })()`));
+    check('商品卡第二張按 Enter 是前進不是後退', run(`(function () { G.play = makeRun('stage', { street: STREETS[0], idx: 0, words: Object.values(S.dex).slice(0, 4), intro: 1, pool: wordPool([]) }); openPlay(); renderIntro(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); const r = G.play.intro === 2; closePlay(); return r; })()`));
+    check('按住 Enter 不放不會連續觸發', run(`(function () { G.play = makeRun('stage', { street: STREETS[0], idx: 0, words: Object.values(S.dex).slice(0, 4), intro: 0, pool: wordPool([]) }); openPlay(); renderIntro(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true })); const r = G.play.intro === 0; closePlay(); return r; })()`));
+    check('「再來一次」會等其他彈窗關掉才開始', run(`(function () { startKana('hiragana'); const p = G.play; p.queue = [p.queue[0]]; renderChallenge(); answerOption(p.queue[0].options.findIndex(o => o.ok)); G.modalQueue.push(() => showModal('<p id="pending">等待中的彈窗</p>')); nextChallenge(); document.querySelector('.modal .btn.white').click(); const waiting = !G.play && !!document.getElementById('pending'); closeModal(); const started = !!G.play && G.play.mode === 'kana'; closePlay(); return waiting && started; })()`));
+    const chatFix = await run(`(async function () {
+        const realC = callClaude, realJ = callClaudeJSON; apiKey = 'sk-ant-test';
+        let resolveGoals; callClaudeJSON = () => new Promise(r => { resolveGoals = () => r({ goals: ['一', '二', '三'] }); });
+        callClaude = async () => { const d = { reply: 'はい。', chinese: '好', score: 80, teaching: { meaning: 'x', expressions: [null, { japanese: 'これ' }] } }; return { text: JSON.stringify(d), content: [{ type: 'thinking', thinking: '', signature: 'sig' }, { type: 'text', text: JSON.stringify(d) }] }; };
+        switchTab('chat'); startChat(0);
+        document.getElementById('chat-in').value = '打到一半';
+        resolveGoals(); await new Promise(r => setTimeout(r, 20));
+        const kept = document.getElementById('chat-in').value === '打到一半';
+        document.getElementById('chat-in').value = 'これをください'; await sendChat();
+        const c = G.chat, last = c.history[c.history.length - 1];
+        const r = { kept, textOnly: typeof last.content === 'string', cleared: document.getElementById('chat-in').value === '', teach: c.msgs[c.msgs.length - 1].teaching.expressions.length === 1, msgs: c.msgs.length };
+        callClaude = realC; callClaudeJSON = realJ; endChat(); return r;
+    })()`);
+    check('會話：任務載入時不會清掉正在打的字', chatFix.kept);
+    check('會話：歷史只存文字、送出後清空輸入框、壞掉的教學內容不會讓訊息消失', chatFix.textOnly && chatFix.cleared && chatFix.teach && chatFix.msgs === 3, JSON.stringify(chatFix));
+    check('句子拼音補齊：試過沒成功的不再重問', await run(`(async function () { const realJ = callClaudeJSON; let calls = 0; callClaudeJSON = async () => { calls++; return { items: [] }; }; Object.values(S.dex).forEach(d => { delete d.chunkRomaji; delete d.romajiTried; }); S.romaji = 'on'; await backfillRomaji(); await backfillRomaji(); callClaudeJSON = realJ; return calls === 1; })()`));
+    close();
+
+    // 壞掉或被動過手腳的存檔：讀得進來、不出錯、內容不會被當成 HTML 執行
+    const evil = { v: 1, level: 'N5', coins: '<img src=x onerror="window.__xss=1">', streak: 'abc',
+        shops: [{ id: `x');window.__xss=1;//`, type: '<b>', name: '<img src=x onerror=window.__xss=1>', xp: 'NaN', fresh: 999, pop: -5, bond: null, noren: 99, up: { seat: 50 }, loc: 'nowhere', branch: 'evil', goods: ['不存在', 3] }, null, 'x'],
+        active: 'ghost', lots: [{ id: '"><img src=x onerror=window.__xss=1>', progress: 'x', need: 0 }], staff: { aisatsu: 'ghost', nowhere: 'x' },
+        dex: { a: { word: '字<b>', kana: null, mean: '<img src=x onerror=window.__xss=1>', box: -3, due: 'tomorrow', distractors: 'no', chunks: ['a'] }, b: { word: 5 }, c: null },
+        progress: { aisatsu: { stars: 'x', boss: false, star: true }, evil: { stars: [9, 9] } }, supplies: { rice: -4, hack: 9 }, totals: { correct: 'many' }, daily: null, skills: { hint: 99 }, hist: { bad: 1 }, ach: ['nope'], bgs: ['evil'], bg: 'evil' };
+    ({ w, run, close } = boot({ shotengai_v1: JSON.stringify(evil) }));
+    await sleep(30);
+    run(`while (G.modalOpen) closeModal(); for (const t of ['home', 'map', 'dex', 'chat', 'me']) switchTab(t); openShopInfo(S.shops[0].id, 'manage'); closeModal(); openShop(); closeModal(); G.dexView = 'words'; switchTab('dex'); openWord(0); closeModal(); switchTab('home');`);
+    check('壞存檔：數值都整理成正常範圍', run(`(function () { const s = S.shops[0], d = Object.values(S.dex)[0]; return S.shops.length === 1 && Number.isInteger(S.coins) && S.coins < 1000 && S.streak === 0 && /^[A-Za-z0-9_-]+$/.test(s.id) && s.type === 'yatai' && s.xp === 0 && s.fresh === 100 && s.pop === 0 && s.noren === 5 && s.up.seat === 3 && !s.loc && !s.branch && S.active === s.id && Object.keys(S.staff).length === 0 && d.box === 0 && /^\\d{4}-/.test(d.due) && S.progress.aisatsu.stars.length === 5 && !S.progress.aisatsu.star && !S.progress.evil && Number.isInteger(S.supplies.rice) && S.supplies.rice >= 0 && S.supplies.rice <= 1 && !('hack' in S.supplies) && S.skills.hint === 3 && S.bg === 'sunny' && S.ach.length === 0; })()`), JSON.stringify(run(`(function () { const s = S.shops[0], d = Object.values(S.dex)[0]; return { coins: S.coins, streak: S.streak, type: s.type, xp: s.xp, fresh: s.fresh, pop: s.pop, noren: s.noren, up: s.up, loc: s.loc, branch: s.branch, active: S.active === s.id, staff: S.staff, box: d && d.box, due: d && d.due, prog: S.progress, sup: S.supplies, skills: S.skills, bg: S.bg, ach: S.ach }; })()`)));
+    await sleep(60);
+    check('壞存檔：夾帶的 HTML 沒有被執行', run(`!window.__xss && !document.querySelector('#app img[src="x"], #modal-root img[src="x"]')`));
+    close();
+    const swText = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8');
+    check('service worker 不快取 GitHub 與 Claude 的回應', /NEVER_CACHE = \[[^\]]*api\.github\.com[^\]]*\]/.test(swText) && /CDN_HOSTS\.includes\(url\.hostname\)/.test(swText));
 
     check('頁面沒有丟出錯誤', pageErrors.length === 0, pageErrors.slice(0, 3).join(' | '));
     console.log(`通過 ${passed} 項，失敗 ${failures.length} 項`);

@@ -3,7 +3,8 @@
   "private": true,
   "description": "商店街物語 LinguaMachi 的自動化測試（遊戲本身不需要建置）",
   "scripts": {
-    "test": "node tests/smoke.js"
+    "test": "node tests/smoke.js",
+    "fuzz": "node tests/fuzz.js"
   },
   "devDependencies": {
     "jsdom": "^25.0.1"

@@ -118,6 +118,7 @@
 | `icons/` | App 圖示 |
 | `icons/fe/` | 介面用的立體表情圖示（Microsoft Fluent Emoji，MIT 授權，已縮成 96 像素） |
 | `tests/smoke.js`、`package.json` | 自動化測試。執行 `npm install` 後 `npm test`，會用假資料把主要流程跑一遍，不呼叫 Claude |
+| `tests/fuzz.js` | 隨機長時間模擬。`npm run fuzz` 會用固定的亂數種子隨機操作各種功能、快轉時間、反覆存檔重載，每一步檢查存檔和畫面有沒有壞掉 |
 | `index.html.bak.*` | 改版前的舊版 LinguaMax（Gemini 版）備份 |
 
 存檔放在瀏覽器的 localStorage（鍵名 `shotengai_v1`）。第一次開啟時，舊版 LinguaMax 的經驗值會換成日圓，學過的單字不會再重複出現；舊資料不會被刪除。
