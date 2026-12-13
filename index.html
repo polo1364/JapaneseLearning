@@ -499,6 +499,44 @@
             text-align: center; transform: rotate(-12deg); box-shadow: inset 0 0 0 2px #fffdf7, inset 0 0 0 3px #c8321f; animation: hankoIn .32s cubic-bezier(.2, 1.6, .4, 1) both; }
         .hanko.ng { border-color: #5f6f8a; color: #5f6f8a; box-shadow: inset 0 0 0 2px #fffdf7, inset 0 0 0 3px #5f6f8a; border-radius: 10px; font-size: .82rem; width: auto; min-width: 3.4rem; height: 2.6rem; padding: 0 .35rem; white-space: nowrap; margin: .3rem 0 0 .35rem; }
         @keyframes hankoIn { from { transform: rotate(-12deg) scale(2.2); opacity: 0; } }
+        /* ===== 接單：櫃台、注文票、貨架上的木箱 ===== */
+        .counter { display: flex; align-items: flex-end; gap: 10px; padding: 14px 6px 0; }
+        .guest { flex-shrink: 0; line-height: 0; animation: bob 3s ease-in-out infinite; }
+        .counter-top { height: 13px; margin: -3px 0 12px; border-radius: 4px; background: linear-gradient(180deg, var(--wood-a), var(--wood-line)); box-shadow: 0 5px 8px rgba(58, 42, 34, .14); position: relative; z-index: 1; }
+        /* 注文票固定是白紙黑字，深色模式也一樣 */
+        .slip { --ink: #3a2a22; --muted: #7d6a5c; position: relative; flex: 1; min-width: 0; display: block; text-align: left; color: var(--ink); background: #fffdf7; border: 1px solid #e2d5bd; border-radius: 3px 3px 9px 9px;
+            padding: .7rem .75rem .55rem; margin-bottom: 8px; box-shadow: 0 3px 0 rgba(58, 42, 34, .1); transform: rotate(1.2deg); font: inherit; }
+        .slip::before { content: ''; position: absolute; left: 50%; top: -6px; width: 13px; height: 13px; margin-left: -6px; border-radius: 50%; background: #c8321f; box-shadow: inset -2px -2px 0 rgba(0, 0, 0, .18); }
+        .slip-head { display: flex; justify-content: space-between; align-items: baseline; font-size: .72rem; font-weight: 900; color: var(--muted); border-bottom: 2px solid #3a2a22; padding-bottom: 3px; margin-bottom: 2px; }
+        .slip-line { position: relative; display: block; padding: .28rem 2rem .22rem 0; border-bottom: 1px dashed #d9c9ae; }
+        .slip-word { font-weight: 900; font-size: 1.15rem; line-height: 1.75; }
+        .slip-line small { display: block; font-size: .7rem; font-weight: 700; color: var(--muted); margin-top: -2px; }
+        .slip-stamp { position: absolute; right: 0; top: 50%; width: 1.6rem; height: 1.6rem; margin-top: -.8rem; border-radius: 50%; border: 2px solid #c8321f; color: #c8321f; display: none; place-items: center; font-style: normal; font-weight: 900; font-size: .8rem; transform: rotate(-12deg); }
+        .slip-line.done .slip-stamp { display: grid; animation: hankoIn .3s cubic-bezier(.2, 1.6, .4, 1) both; }
+        .slip-line.done .slip-word { opacity: .45; }
+        .patience { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+        #q-face { font-size: 1.3rem; line-height: 1; }
+        .shelf-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0 8px; align-items: end; }
+        .shelf-board { height: 11px; margin: 3px 0 16px; border-radius: 3px; background: linear-gradient(180deg, var(--wood-line), color-mix(in srgb, var(--wood-line) 68%, #000)); box-shadow: 0 5px 7px rgba(58, 42, 34, .14); }
+        .crate { position: relative; min-height: 4.4rem; padding: 1.05rem .3rem .5rem; display: grid; place-items: center; text-align: center; font-weight: 900; font-size: .98rem; line-height: 1.25; color: var(--ink);
+            background: repeating-linear-gradient(180deg, transparent 0 15px, color-mix(in srgb, var(--wood-line) 45%, transparent) 15px 17px), linear-gradient(180deg, var(--wood-a), var(--wood-b));
+            border: 2px solid var(--wood-line); border-bottom-width: 5px; border-radius: 7px; transition: transform .08s; }
+        .crate::before { content: ''; position: absolute; left: 50%; top: 6px; width: 24px; height: 6px; margin-left: -12px; border-radius: 3px; background: color-mix(in srgb, var(--wood-line) 80%, #000); opacity: .55; }
+        .crate:active:not(:disabled) { transform: translateY(3px); border-bottom-width: 3px; }
+        .crate.got { background: transparent; border-style: dashed; color: var(--green-d); }
+        .crate.got::before { display: none; }
+        .crate.bad { background: var(--red-t); border-color: var(--red); color: var(--red-d); animation: shake .35s; }
+        .crate-mark { position: absolute; right: 5px; top: 2px; font-size: .8rem; }
+        /* ===== 陳列配對：貨架上蓋著的木箱，翻開是商品標籤 ===== */
+        .mcard { aspect-ratio: 5 / 6; }
+        #play .mback { background: repeating-linear-gradient(180deg, transparent 0 17px, color-mix(in srgb, var(--wood-line) 45%, transparent) 17px 19px), linear-gradient(180deg, var(--wood-a), var(--wood-b));
+            border: 2px solid var(--wood-line); border-bottom-width: 5px; border-radius: 8px; box-shadow: none; }
+        .crate-brand { width: 2.3rem; height: 2.3rem; border-radius: 50%; border: 2px solid var(--stamp); color: var(--stamp); display: grid; place-items: center; font-size: 1.15rem; font-weight: 900; transform: rotate(-8deg); }
+        #play .mfront { background: var(--paper); border: 2px solid var(--paper-line); border-bottom-width: 5px; border-radius: 8px; color: var(--ink); }
+        #play .mfront::before { content: ''; position: absolute; left: 50%; top: 6px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; border: 2px solid var(--paper-line); }
+        #play .mcard.done .mfront { background: var(--green-t); border-color: var(--green); color: var(--green-d); }
+        #play .mcard.done .mfront::after { content: '済'; position: absolute; right: 4px; bottom: 5px; width: 1.4rem; height: 1.4rem; border-radius: 50%; border: 2px solid var(--stamp); color: var(--stamp); display: grid; place-items: center;
+            font-family: 'Noto Sans JP', sans-serif; font-size: .7rem; font-weight: 900; transform: rotate(-12deg); }
         /* 漢字上方的假名 */
         ruby { ruby-position: over; }
         rt { font-size: .45em; font-weight: 700; color: var(--muted); letter-spacing: 0; user-select: none; }
@@ -2722,7 +2760,7 @@ function endRush() {
 const ORDER_TIME = 20000;
 function startOrder() {
     if (dexCount() < 6) return toast('商品帳至少要有 6 個單字才能接單，先去進貨吧 📦');
-    G.play = makeRun('order', { round: 0, total: 5, served: 0, coins: 0 });
+    G.play = makeRun('order', { round: 0, total: 5, served: 0, coins: 0, results: [] });
     openPlay(); nextOrder();
 }
 function nextOrder() {
@@ -2744,8 +2782,10 @@ function nextOrder() {
     p.timer = setInterval(() => {
         const left = orderTime() - (Date.now() - t0), el = $('q-timer');
         if (el) el.style.width = Math.max(0, left / orderTime() * 100) + '%';
+        const face = $('q-face'), mood = left > orderTime() * .45 ? 0 : left > orderTime() * .18 ? 1 : 2;
+        if (face && face.dataset.f !== String(mood)) { face.dataset.f = mood; face.textContent = ['😊', '😣', '😢'][mood]; }
         if (left <= 0) {
-            clearInterval(p.timer); p.timer = null; p.locked = true;
+            clearInterval(p.timer); p.timer = null; p.locked = true; p.results.push(false);
             toast('客人等太久，走掉了…', 'bad', 1400); playSound('bad');
             setTimeout(() => { if (G.play === p && p.cur === cur) nextOrder(); }, 900);
         }
@@ -2753,16 +2793,26 @@ function nextOrder() {
 }
 function renderOrder() {
     const p = G.play, c = p.cur;
-    $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="quitPlay()" aria-label="離開">✕</button>
-        <div class="bar flex-1"><i style="width:${(p.round - 1) / p.total * 100}%"></i></div><span class="pill" style="background:var(--tint-gold);color:var(--gold-ink)">🛎️ ${p.served}/${p.total}</span>`;
+    // 標頭：一位客人一個印章格
+    $('play-head').innerHTML = `<button onclick="quitPlay()" aria-label="離開">✕</button>
+        <div class="stamps flex-1">${Array.from({ length: p.total }, (_, i) => `<i class="${i < p.results.length ? (p.results[i] ? 'ok' : 'ng') : i === p.round - 1 ? 'cur' : ''}"></i>`).join('')}</div>
+        <span class="combo-stamp" style="transform:none">売上<b>${p.coins}</b></span>`;
     $('play-body').innerHTML = `<div class="anim-in pt-2">
-        <div class="bar timer mb-3" style="height:8px"><i id="q-timer" style="width:100%"></i></div>
-        <div class="text-sm font-black mb-2" style="color:var(--muted)">第 ${p.round} 位客人・把客人要的 ${c.want.length} 件商品從貨架上挑出來</div>
-        <div class="flex items-end gap-2 mb-4">
-            <div>${artHTML('critic_' + c.guest.id, c.guest.critic, 84)}</div>
-            <button class="card p-3 flex-1 text-left" onclick="speak(G.play.cur.line)"><div class="jp font-black text-lg" style="word-break:break-word">🔊 ${esc(c.line)}</div>${showRomaji() ? `<div class="text-xs mt-1" style="color:var(--muted)">${esc(c.want.map(w => w.romaji).filter(Boolean).join('、'))}</div>` : ''}<div class="text-xs mt-1" style="color:var(--muted)">點一下再聽一次</div></button>
+        <div class="q-title">第 ${p.round} 位客人・聽他點什麼</div>
+        <div class="counter">
+            <div class="guest">${artHTML('critic_' + c.guest.id, c.guest.critic, 92)}</div>
+            <button class="slip" onclick="speak(G.play.cur.line)" aria-label="注文票，點一下再聽一次">
+                <span class="slip-head"><span class="jp">ご注文</span><span>🔊 再聽一次</span></span>
+                ${c.want.map(w => { const done = c.got.includes(c.shelf.indexOf(w));
+                    return `<span class="slip-line ${done ? 'done' : ''}"><span class="jp slip-word">${wordRuby(w.word, w.kana)}</span>${showRomaji() && w.romaji ? `<small>${esc(w.romaji)}</small>` : ''}<i class="slip-stamp jp">済</i></span>`; }).join('')}
+            </button>
         </div>
-        <div class="grid grid-cols-2 gap-2">${c.shelf.map((w, i) => { const got = c.got.includes(i), bad = c.bad.includes(i); return `<button class="opt center ${got ? 'ok' : ''} ${bad ? 'bad' : ''}" ${got || bad ? 'disabled' : ''} onclick="pickOrder(${i})"><span>${esc(w.mean)}</span></button>`; }).join('')}</div></div>`;
+        <div class="counter-top"></div>
+        <div class="patience"><span id="q-face" data-f="0">😊</span><div class="bar timer flex-1" style="height:9px"><i id="q-timer" style="width:100%"></i></div><span class="text-xs font-black" style="color:var(--muted)">客人的耐心</span></div>
+        <div class="text-sm font-black mb-2" style="color:var(--muted)">從貨架拿出客人要的 ${c.want.length} 件商品</div>
+        ${[0, 1].map(r => `<div class="shelf-row">${c.shelf.slice(r * 3, r * 3 + 3).map((w, k) => { const i = r * 3 + k, got = c.got.includes(i), bad = c.bad.includes(i);
+            return `<button class="crate ${got ? 'got' : ''} ${bad ? 'bad' : ''}" ${got || bad ? 'disabled' : ''} onclick="pickOrder(${i})">${got ? '<span class="crate-mark">✓</span>' : bad ? '<span class="crate-mark">✕</span>' : ''}<span>${esc(w.mean)}</span></button>`; }).join('')}</div><div class="shelf-board"></div>`).join('')}
+    </div>`;
     $('play-foot').innerHTML = '';
 }
 function pickOrder(i) {
@@ -2776,7 +2826,7 @@ function pickOrder(i) {
         if (c.got.length === c.want.length) {
             p.locked = true; clearInterval(p.timer); p.timer = null;
             const gain = c.want.length * 30 + (c.miss ? 0 : 20);
-            p.served++; p.coins += gain;
+            p.served++; p.coins += gain; p.results.push(true);
             toast(c.miss ? `ありがとう！💴 +${gain}` : `完璧です！💴 +${gain}（含小費）`, 'good', 1200);
             setTimeout(() => { if (G.play === p && p.cur === c) nextOrder(); }, 900);
         }
@@ -2804,14 +2854,19 @@ function startMatch() {
     G.play = makeRun('match', { cards, open: [], doneIdx: [], moves: 0, kanaOnly: ws.length < 6 });
     openPlay();
     $('play-foot').innerHTML = '';
-    $('play-body').innerHTML = `<div class="anim-in pt-2"><div class="text-sm font-black mb-3" style="color:var(--muted)">把${G.play.kanaOnly ? '假名和讀音' : '商品和它的意思'}配成一對（商品帳滿 6 個單字後會改用你的單字）</div>
-        <div class="grid gap-2" style="grid-template-columns:repeat(3, minmax(0, 1fr))">${cards.map((c, i) => `<button class="mcard" data-i="${i}" onclick="flipMatch(${i})"><div class="mcard-in"><div class="mface mback" style="background:var(--pri);box-shadow:0 4px 0 var(--pri-d)">🏮</div><div class="mface mfront ${c.jp ? 'jp' : ''}" style="${c.jp ? 'font-size:1.15rem' : ''}"><span>${esc(c.text)}${c.sub && showRomaji() ? `<small class="block" style="font-size:.7rem;color:var(--muted);font-weight:700">${esc(c.sub)}</small>` : ''}</span></div></div></button>`).join('')}</div></div>`;
+    $('play-body').innerHTML = `<div class="anim-in pt-2">
+        <div class="q-title">把${G.play.kanaOnly ? '假名和讀音' : '商品和它的標籤'}配成一對</div>
+        <div class="q-tag mb-4" style="padding:1.1rem 1rem .8rem;text-align:left"><span class="text-sm" style="color:var(--muted)">一次掀開兩個木箱，內容是同一組就會留在架上。${G.play.kanaOnly ? '商品帳滿 6 個單字後，會改用你學過的單字。' : ''}</span></div>
+        ${[0, 1, 2, 3].map(r => `<div class="shelf-row">${cards.slice(r * 3, r * 3 + 3).map((c, k) => { const i = r * 3 + k;
+            return `<button class="mcard" data-i="${i}" onclick="flipMatch(${i})" aria-label="木箱 ${i + 1}"><div class="mcard-in"><div class="mface mback"><span class="crate-brand jp">品</span></div><div class="mface mfront ${c.jp ? 'jp' : ''}" style="${c.jp ? 'font-size:1.15rem' : ''}"><span>${esc(c.text)}${c.sub && showRomaji() ? `<small class="block" style="font-size:.7rem;color:var(--muted);font-weight:700">${esc(c.sub)}</small>` : ''}</span></div></div></button>`; }).join('')}</div><div class="shelf-board"></div>`).join('')}
+    </div>`;
     syncMatch();
 }
 function syncMatch() {
     const p = G.play;
-    $('play-head').innerHTML = `<button class="border-0 bg-transparent text-2xl font-black px-1" style="color:var(--muted)" onclick="quitPlay()" aria-label="離開">✕</button>
-        <div class="bar flex-1"><i style="width:${p.doneIdx.length / p.cards.length * 100}%"></i></div><span class="pill" style="background:var(--tint-gold);color:var(--gold-ink)">🃏 ${p.moves} 步</span>`;
+    $('play-head').innerHTML = `<button onclick="quitPlay()" aria-label="離開">✕</button>
+        <div class="stamps flex-1">${Array.from({ length: p.cards.length / 2 }, (_, i) => `<i class="${i < p.doneIdx.length / 2 ? 'ok' : i === p.doneIdx.length / 2 ? 'cur' : ''}"></i>`).join('')}</div>
+        <span class="combo-stamp" style="transform:none">手数<b>${p.moves}</b></span>`;
     document.querySelectorAll('#play-body .mcard').forEach((el, i) => {
         const done = p.doneIdx.includes(i);
         el.classList.toggle('flip', done || p.open.includes(i));
